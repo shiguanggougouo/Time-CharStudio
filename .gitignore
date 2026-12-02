@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# No model files are part of this package; keep any local weights out of git.
+*.pth
+*.onnx
+*.safetensors
+*.ckpt
+*.pt
+*.bin
+
+.DS_Store
+Thumbs.db

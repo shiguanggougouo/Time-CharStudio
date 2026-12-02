@@ -1,0 +1,6 @@
+# Kept in git but excluded from the Comfy Registry archive
+.gitignore
+__pycache__/
+*.pyc
+INSTALL.md
+# web/ and data/ MUST ship: the front-end extension and catalogs are required.

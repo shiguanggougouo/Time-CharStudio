@@ -1,0 +1,18 @@
+[project]
+name = "time-charstudio"
+version = "1.0.0"
+description = "A local-first ComfyUI reference workbench with six asset lanes (person, costume, pose, hair, scene, other), crop editing, per-lane random selection, saved presets, multi-view browsing, and six image outputs."
+requires-python = ">=3.10"
+# torch, Pillow, NumPy and OpenCV are provided by ComfyUI. Never list torch here:
+# pip may replace ComfyUI's CUDA build with a CPU wheel.
+dependencies = []
+license = { file = "LICENSE" }
+
+[project.urls]
+Repository = "https://github.com/shiguanggougouo/Time-CharStudio"
+"Bug Tracker" = "https://github.com/shiguanggougouo/Time-CharStudio/issues"
+
+[tool.comfy]
+PublisherId = "timeai1024"
+DisplayName = "Time CharStudio"
+requires-comfyui = ">=1.0.0"

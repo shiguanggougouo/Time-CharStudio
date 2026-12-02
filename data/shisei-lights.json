@@ -1,0 +1,1311 @@
+{
+  "schema": 1,
+  "plugin": false,
+  "lib": "light",
+  "views": [
+    "front",
+    "diag",
+    "side"
+  ],
+  "dir": "light/plain",
+  "kind": "photo",
+  "cats": [
+    {
+      "key": "TD",
+      "name": {
+        "zh": "时段自然光",
+        "ja": "時間帯の自然光",
+        "en": "Natural Light by Time",
+        "ko": "시간대별 자연광"
+      }
+    },
+    {
+      "key": "SN",
+      "name": {
+        "zh": "空间自然光",
+        "ja": "空間の自然光",
+        "en": "Natural Light by Space",
+        "ko": "공간별 자연광"
+      }
+    },
+    {
+      "key": "AR",
+      "name": {
+        "zh": "人工光源",
+        "ja": "人工光源",
+        "en": "Artificial & Practical Light",
+        "ko": "인공 광원"
+      }
+    },
+    {
+      "key": "PO",
+      "name": {
+        "zh": "光位（影棚）",
+        "ja": "ライティング位置（スタジオ）",
+        "en": "Studio Light Positions",
+        "ko": "조명 위치(스튜디오)"
+      }
+    },
+    {
+      "key": "FX",
+      "name": {
+        "zh": "氛围与色彩光",
+        "ja": "雰囲気・カラー光",
+        "en": "Mood & Colour Light",
+        "ko": "무드·컬러 조명"
+      }
+    }
+  ],
+  "items": [
+    {
+      "id": "L001",
+      "cat": "TD",
+      "r": "general",
+      "n": {
+        "zh": "黎明前蓝调（标准）",
+        "ja": "夜明け前（標準）",
+        "en": "Pre-dawn Blue (Standard)",
+        "ko": "새벽 블루 (기본)"
+      },
+      "sub": {
+        "zh": "日出日落",
+        "ja": "朝夕",
+        "en": "Sunrise & Sunset",
+        "ko": "일출·일몰"
+      },
+      "desc": "before sunrise, no direct sun; soft shadowless cool blue light from the whole sky, slightly brighter toward the horizon behind image-right, very low contrast, about 9000 K",
+      "clause": "lit by cool blue shadowless light",
+      "v": [
+        "light_L001_front.webp",
+        "light_L001_diag.webp",
+        "light_L001_side.webp"
+      ],
+      "m": 0
+    },
+    {
+      "id": "L002",
+      "cat": "TD",
+      "r": "general",
+      "n": {
+        "zh": "日出侧光（标准）",
+        "ja": "日の出（標準）",
+        "en": "Sunrise (Standard)",
+        "ko": "일출 (기본)"
+      },
+      "sub": {
+        "zh": "日出日落",
+        "ja": "朝夕",
+        "en": "Sunrise & Sunset",
+        "ko": "일출·일몰"
+      },
+      "desc": "the sun just above the horizon at image-left, 5 degrees high, warm orange direct light raking across the mannequin from its right side, very long cast shadow stretching to image-right across the ground, cool blue sky fill on the shadow side",
+      "clause": "lit by low warm sun from image-left",
+      "v": [
+        "light_L002_front.webp",
+        null,
+        null
+      ],
+      "m": 0
+    },
+    {
+      "id": "L003",
+      "cat": "TD",
+      "r": "general",
+      "n": {
+        "zh": "上午斜光（标准）",
+        "ja": "午前の斜光（標準）",
+        "en": "Morning Sun (Standard)",
+        "ko": "오전 햇빛 (기본)"
+      },
+      "sub": {
+        "zh": "白天",
+        "ja": "日中",
+        "en": "Daytime",
+        "ko": "낮"
+      },
+      "desc": "mid-morning sun 35 degrees high from image-left and slightly in front, clear neutral-warm daylight about 5000 K, crisp shadows, cast shadow falling back and to image-right at medium length, clear blue sky",
+      "clause": "lit by sun 35 degrees high from front image-left",
+      "v": [
+        "light_L003_front.webp",
+        "light_L003_diag.webp",
+        "light_L003_side.webp"
+      ],
+      "m": 0
+    },
+    {
+      "id": "L004",
+      "cat": "TD",
+      "r": "general",
+      "n": {
+        "zh": "正午顶光（标准）",
+        "ja": "正午のトップライト（標準）",
+        "en": "Midday Overhead Sun (Standard)",
+        "ko": "정오 햇빛 (기본)"
+      },
+      "sub": {
+        "zh": "白天",
+        "ja": "日中",
+        "en": "Daytime",
+        "ko": "낮"
+      },
+      "desc": "midday sun almost straight overhead, hard white light, short dark shadow pooled directly under the mannequin's feet, deep shadows under the head's brow line, chin and arms, bright top of the head and shoulders, about 5500 K",
+      "clause": "lit by sun straight overhead",
+      "v": [
+        "light_L004_front.webp",
+        "light_L004_diag.webp",
+        "light_L004_side.webp"
+      ],
+      "m": 0
+    },
+    {
+      "id": "L005",
+      "cat": "TD",
+      "r": "general",
+      "n": {
+        "zh": "午后侧光（标准）",
+        "ja": "午後の光（標準）",
+        "en": "Afternoon Sun (Standard)",
+        "ko": "오후 햇빛 (기본)"
+      },
+      "sub": {
+        "zh": "白天",
+        "ja": "日中",
+        "en": "Daytime",
+        "ko": "낮"
+      },
+      "desc": "mid-afternoon sun 30 degrees high from image-right and slightly behind the mannequin, warm-neutral light about 4800 K, the mannequin's left edge lit and most of the front in soft shadow, shadow falling forward toward the camera and to image-left",
+      "clause": "lit by sun 30 degrees high from behind image-right",
+      "v": [
+        "light_L005_front.webp",
+        null,
+        null
+      ],
+      "m": 0
+    },
+    {
+      "id": "L007",
+      "cat": "TD",
+      "r": "general",
+      "n": {
+        "zh": "黄金时刻逆光（标准）",
+        "ja": "ゴールデンアワー逆光（標準）",
+        "en": "Golden Hour Backlight (Standard)",
+        "ko": "골든아워 역광 (기본)"
+      },
+      "sub": {
+        "zh": "日出日落",
+        "ja": "朝夕",
+        "en": "Sunrise & Sunset",
+        "ko": "일출·일몰"
+      },
+      "desc": "golden hour, the sun 8 degrees high directly behind the mannequin just outside the frame, a bright golden rim of light along the head, shoulders and arm edges, the front in soft warm shade lifted by sky light, long shadow running toward the camera, gentle haze",
+      "clause": "lit by low sun directly behind",
+      "v": [
+        "light_L007_front.webp",
+        "light_L007_diag.webp",
+        "light_L007_side.webp"
+      ],
+      "m": 0
+    },
+    {
+      "id": "L008",
+      "cat": "TD",
+      "r": "general",
+      "n": {
+        "zh": "日落余晖（标准）",
+        "ja": "夕焼け（標準）",
+        "en": "Sunset Afterglow (Standard)",
+        "ko": "노을 (기본)"
+      },
+      "sub": {
+        "zh": "日出日落",
+        "ja": "朝夕",
+        "en": "Sunrise & Sunset",
+        "ko": "일출·일몰"
+      },
+      "desc": "just after sunset, no direct sun, the sky behind image-right glowing orange and pink fading to violet above, soft directional warm-pink light from image-right with a cool violet fill from above, very soft shadows",
+      "clause": "lit by no direct sun",
+      "v": [
+        "light_L008_front.webp",
+        "light_L008_diag.webp",
+        null
+      ],
+      "m": 0
+    },
+    {
+      "id": "L009",
+      "cat": "TD",
+      "r": "general",
+      "n": {
+        "zh": "蓝调时刻（标准）",
+        "ja": "ブルーアワー（標準）",
+        "en": "Blue Hour (Standard)",
+        "ko": "블루아워 (기본)"
+      },
+      "sub": {
+        "zh": "夜间",
+        "ja": "夜",
+        "en": "Night",
+        "ko": "밤"
+      },
+      "desc": "blue hour twenty minutes after sunset, deep blue sky with a faint warm band at the horizon, even soft cool light about 10000 K from the sky, the mannequin in low-contrast blue tones",
+      "clause": "lit by deep blue sky with faint warm horizon band",
+      "v": [
+        "light_L009_front.webp",
+        "light_L009_diag.webp",
+        "light_L009_side.webp"
+      ],
+      "m": 0
+    },
+    {
+      "id": "L010",
+      "cat": "TD",
+      "r": "general",
+      "n": {
+        "zh": "月光（标准）",
+        "ja": "月明かり（標準）",
+        "en": "Moonlight (Standard)",
+        "ko": "달빛 (기본)"
+      },
+      "sub": {
+        "zh": "夜间",
+        "ja": "夜",
+        "en": "Night",
+        "ko": "밤"
+      },
+      "desc": "night under a full moon 40 degrees high from image-left, dim cool silver-blue directional light with soft-edged shadows to image-right, dark navy sky with a few stars, the shadow side almost black",
+      "clause": "lit by dim cool moonlight from image-left",
+      "v": [
+        "light_L010_front.webp",
+        null,
+        null
+      ],
+      "m": 0
+    },
+    {
+      "id": "L011",
+      "cat": "TD",
+      "r": "general",
+      "n": {
+        "zh": "阴天漫射（标准）",
+        "ja": "曇天の拡散光（標準）",
+        "en": "Overcast (Standard)",
+        "ko": "흐린 날 (기본)"
+      },
+      "sub": {
+        "zh": "白天",
+        "ja": "日中",
+        "en": "Daytime",
+        "ko": "낮"
+      },
+      "desc": "a fully overcast white-grey sky, soft even light from above with no direct sun and no distinct shadows, only a faint soft contact shadow under the feet, neutral 6500 K",
+      "clause": "lit by overcast sky",
+      "v": [
+        "light_L011_front.webp",
+        "light_L011_diag.webp",
+        "light_L011_side.webp"
+      ],
+      "m": 0
+    },
+    {
+      "id": "L012",
+      "cat": "TD",
+      "r": "general",
+      "n": {
+        "zh": "暴雨前（标准）",
+        "ja": "嵐の前（標準）",
+        "en": "Before the Storm (Standard)",
+        "ko": "폭풍 전 (기본)"
+      },
+      "sub": {
+        "zh": "白天",
+        "ja": "日中",
+        "en": "Daytime",
+        "ko": "낮"
+      },
+      "desc": "dark slate-grey storm clouds filling the sky, a single break in the clouds at image-left letting a shaft of pale sunlight fall on the mannequin, bright figure against a dark sky, dry ground",
+      "clause": "lit by dark storm sky",
+      "v": [
+        "light_L012_front.webp",
+        null,
+        null
+      ],
+      "m": 0
+    },
+    {
+      "id": "L013",
+      "cat": "SN",
+      "r": "general",
+      "n": {
+        "zh": "北窗柔光（标准）",
+        "ja": "北窓の柔らかい光（標準）",
+        "en": "Soft Window Light (Standard)",
+        "ko": "북창 부드러운 빛 (기본)"
+      },
+      "sub": {
+        "zh": "窗光",
+        "ja": "窓の光",
+        "en": "Window Light",
+        "ko": "창문 빛"
+      },
+      "desc": "soft indirect daylight from a large window at image-left, no direct sun, the mannequin's right side brightly lit falling off gradually to shadow on its left side, the far wall darker, soft shadow edge",
+      "clause": "lit by large soft window light from image-left",
+      "v": [
+        "light_L013_front.webp",
+        null,
+        null
+      ],
+      "m": 0
+    },
+    {
+      "id": "L014",
+      "cat": "SN",
+      "r": "general",
+      "n": {
+        "zh": "窗口直射光斑（标准）",
+        "ja": "窓からの直射光（標準）",
+        "en": "Sunbeam Through a Window (Standard)",
+        "ko": "창으로 드는 햇살 (기본)"
+      },
+      "sub": {
+        "zh": "窗光",
+        "ja": "窓の光",
+        "en": "Window Light",
+        "ko": "창문 빛"
+      },
+      "desc": "direct afternoon sun through the window at image-left falling as a sharp-edged bright rectangle across the mannequin's torso and onto the floor, the rest of the room in dim warm bounce light, hard contrast",
+      "clause": "lit by sharp-edged sun rectangle across the torso and floor from image-left",
+      "v": [
+        "light_L014_front.webp",
+        null,
+        null
+      ],
+      "m": 0
+    },
+    {
+      "id": "L015",
+      "cat": "SN",
+      "r": "general",
+      "n": {
+        "zh": "百叶窗条纹光（标准）",
+        "ja": "ブラインドの縞模様（標準）",
+        "en": "Venetian Blind Stripes (Standard)",
+        "ko": "블라인드 줄무늬 (기본)"
+      },
+      "sub": {
+        "zh": "窗光",
+        "ja": "窓の光",
+        "en": "Window Light",
+        "ko": "창문 빛"
+      },
+      "desc": "hard sunlight through half-open venetian blinds at image-left, parallel slanted stripes of light and shadow across the mannequin, the sphere and the back wall, warm 4500 K",
+      "clause": "lit by parallel slanted light stripes from blinds at image-left across figure",
+      "v": [
+        "light_L015_front.webp",
+        null,
+        null
+      ],
+      "m": 0
+    },
+    {
+      "id": "L016",
+      "cat": "SN",
+      "r": "general",
+      "n": {
+        "zh": "纱帘柔光（标准）",
+        "ja": "レースカーテン越し（標準）",
+        "en": "Through Sheer Curtains (Standard)",
+        "ko": "시어 커튼 빛 (기본)"
+      },
+      "sub": {
+        "zh": "窗光",
+        "ja": "窓の光",
+        "en": "Window Light",
+        "ko": "창문 빛"
+      },
+      "desc": "bright daylight glowing through white sheer curtains directly behind the mannequin, the mannequin softly backlit with a light halo on its outline, its front in gentle low-contrast shade, airy high-key mood",
+      "clause": "lit by bright sheer-curtain backlight",
+      "v": [
+        "light_L016_front.webp",
+        "light_L016_diag.webp",
+        "light_L016_side.webp"
+      ],
+      "m": 0
+    },
+    {
+      "id": "L017",
+      "cat": "SN",
+      "r": "general",
+      "n": {
+        "zh": "天窗顶光（标准）",
+        "ja": "天窓のトップライト（標準）",
+        "en": "Skylight (Standard)",
+        "ko": "천창 빛 (기본)"
+      },
+      "sub": {
+        "zh": "窗光",
+        "ja": "窓の光",
+        "en": "Window Light",
+        "ko": "창문 빛"
+      },
+      "desc": "soft daylight falling straight down from a skylight above, bright tops of the head and shoulders, the sphere lit on top, a soft round pool of light on the floor around the feet, the room edges dark",
+      "clause": "lit by soft top light from a skylight",
+      "v": [
+        "light_L017_front.webp",
+        "light_L017_diag.webp",
+        "light_L017_side.webp"
+      ],
+      "m": 0
+    },
+    {
+      "id": "L018",
+      "cat": "SN",
+      "r": "general",
+      "n": {
+        "zh": "暗室门口光（标准）",
+        "ja": "暗い部屋の戸口の光（標準）",
+        "en": "Doorway Chiaroscuro (Standard)",
+        "ko": "문간 명암 (기본)"
+      },
+      "sub": {
+        "zh": "窗光",
+        "ja": "窓の光",
+        "en": "Window Light",
+        "ko": "창문 빛"
+      },
+      "desc": "daylight entering only through an open doorway at image-right, strong side light on the mannequin's left side, the rest of the figure falling into deep shadow, the room around almost black, painterly chiaroscuro",
+      "clause": "lit by single doorway light from image-right",
+      "v": [
+        "light_L018_front.webp",
+        "light_L018_diag.webp",
+        "light_L018_side.webp"
+      ],
+      "m": 0
+    },
+    {
+      "id": "L019",
+      "cat": "SN",
+      "r": "general",
+      "n": {
+        "zh": "建筑阴影下（标准）",
+        "ja": "日陰（標準）",
+        "en": "Open Shade (Standard)",
+        "ko": "그늘 (기본)"
+      },
+      "sub": {
+        "zh": "户外空间",
+        "ja": "屋外の空間",
+        "en": "Outdoor Spaces",
+        "ko": "야외 공간"
+      },
+      "desc": "soft cool light from the open sky above and in front, no direct sun on the mannequin, very soft shadows, the sunlit background behind brighter and warmer than the figure",
+      "clause": "lit by open shade",
+      "v": [
+        "light_L019_front.webp",
+        "light_L019_diag.webp",
+        "light_L019_side.webp"
+      ],
+      "m": 0
+    },
+    {
+      "id": "L020",
+      "cat": "SN",
+      "r": "general",
+      "n": {
+        "zh": "树荫斑驳光（标准）",
+        "ja": "木漏れ日（標準）",
+        "en": "Dappled Canopy Light (Standard)",
+        "ko": "나뭇잎 그늘 빛 (기본)"
+      },
+      "sub": {
+        "zh": "户外空间",
+        "ja": "屋外の空間",
+        "en": "Outdoor Spaces",
+        "ko": "야외 공간"
+      },
+      "desc": "midday sun filtering through the leaves above, scattered round bright dapples of sunlight on the mannequin, the sphere and the ground, the rest in soft green-tinted shade",
+      "clause": "lit by scattered sun dapples through leaves on figure",
+      "v": [
+        "light_L020_front.webp",
+        "light_L020_diag.webp",
+        "light_L020_side.webp"
+      ],
+      "m": 0
+    },
+    {
+      "id": "L021",
+      "cat": "SN",
+      "r": "general",
+      "n": {
+        "zh": "雪地反光（标准）",
+        "ja": "雪の照り返し（標準）",
+        "en": "Snow Bounce (Standard)",
+        "ko": "눈 반사광 (기본)"
+      },
+      "sub": {
+        "zh": "户外空间",
+        "ja": "屋外の空間",
+        "en": "Outdoor Spaces",
+        "ko": "야외 공간"
+      },
+      "desc": "bright winter sun from image-left at 25 degrees with strong light bouncing up from the white snow, the shadow side and the undersides of the arms and chin filled brightly, very bright overall, cool blue shadows on the snow",
+      "clause": "lit by winter sun from image-left",
+      "v": [
+        "light_L021_front.webp",
+        null,
+        null
+      ],
+      "m": 0
+    },
+    {
+      "id": "L022",
+      "cat": "SN",
+      "r": "general",
+      "n": {
+        "zh": "水面反光（标准）",
+        "ja": "水面の反射光（標準）",
+        "en": "Water Reflections (Standard)",
+        "ko": "수면 반사광 (기본)"
+      },
+      "sub": {
+        "zh": "户外空间",
+        "ja": "屋外の空間",
+        "en": "Outdoor Spaces",
+        "ko": "야외 공간"
+      },
+      "desc": "sun from behind the mannequin reflecting off rippling water in front, moving bright caustic ripple patterns projected onto the mannequin's front and the sphere, soft overall light",
+      "clause": "lit by rippling caustic light patterns from the water on the front of the figure and the sphere",
+      "v": [
+        "light_L022_front.webp",
+        "light_L022_diag.webp",
+        "light_L022_side.webp"
+      ],
+      "m": 0
+    },
+    {
+      "id": "L023",
+      "cat": "SN",
+      "r": "general",
+      "n": {
+        "zh": "隧道口逆光（标准）",
+        "ja": "トンネル出口の逆光（標準）",
+        "en": "Tunnel Mouth Backlight (Standard)",
+        "ko": "터널 입구 역광 (기본)"
+      },
+      "sub": {
+        "zh": "户外空间",
+        "ja": "屋外の空間",
+        "en": "Outdoor Spaces",
+        "ko": "야외 공간"
+      },
+      "desc": "the bright daylit tunnel opening behind the mannequin, the figure nearly silhouetted with a thin bright outline, light reflecting along the tunnel floor toward the camera, front very dark",
+      "clause": "lit by bright tunnel mouth behind",
+      "v": [
+        "light_L023_front.webp",
+        "light_L023_diag.webp",
+        "light_L023_side.webp"
+      ],
+      "m": 0
+    },
+    {
+      "id": "L024",
+      "cat": "AR",
+      "r": "general",
+      "n": {
+        "zh": "台灯暖光（标准）",
+        "ja": "スタンドの暖色光（標準）",
+        "en": "Warm Table Lamp (Standard)",
+        "ko": "따뜻한 스탠드 (기본)"
+      },
+      "sub": {
+        "zh": "室内灯",
+        "ja": "室内照明",
+        "en": "Indoor Lamps",
+        "ko": "실내 조명"
+      },
+      "desc": "the only light is the warm 2700 K table lamp at image-left at waist height, strong warm fall-off across the mannequin from image-left to near darkness at image-right, the rest of the study dark, soft-edged shadow on the wall to image-right",
+      "clause": "lit by single warm table lamp on the desk at image-left visible",
+      "v": [
+        "light_L024_front.webp",
+        null,
+        null
+      ],
+      "m": 0
+    },
+    {
+      "id": "L025",
+      "cat": "AR",
+      "r": "general",
+      "n": {
+        "zh": "办公室荧光灯（标准）",
+        "ja": "オフィスの蛍光灯（標準）",
+        "en": "Office Fluorescent (Standard)",
+        "ko": "사무실 형광등 (기본)"
+      },
+      "sub": {
+        "zh": "室内灯",
+        "ja": "室内照明",
+        "en": "Indoor Lamps",
+        "ko": "실내 조명"
+      },
+      "desc": "flat even greenish-white 4000 K light from overhead panel lights, low contrast, soft shadows under the chin and arms, slightly clinical mood",
+      "clause": "lit by even greenish-white overhead panel light",
+      "v": [
+        "light_L025_front.webp",
+        "light_L025_diag.webp",
+        "light_L025_side.webp"
+      ],
+      "m": 0
+    },
+    {
+      "id": "L026",
+      "cat": "AR",
+      "r": "general",
+      "n": {
+        "zh": "烛光（标准）",
+        "ja": "ろうそくの光（標準）",
+        "en": "Candlelight (Standard)",
+        "ko": "촛불 (기본)"
+      },
+      "sub": {
+        "zh": "火光",
+        "ja": "炎の光",
+        "en": "Flame",
+        "ko": "불빛"
+      },
+      "desc": "the only light is three candle flames at image-left, very warm 1800 K flickering light, steep fall-off, the mannequin's right side glowing orange and the rest sinking into darkness, black background",
+      "clause": "lit by three candles at image-left visible",
+      "v": [
+        "light_L026_front.webp",
+        null,
+        null
+      ],
+      "m": 0
+    },
+    {
+      "id": "L027",
+      "cat": "AR",
+      "r": "general",
+      "n": {
+        "zh": "篝火（标准）",
+        "ja": "焚き火（標準）",
+        "en": "Campfire (Standard)",
+        "ko": "모닥불 (기본)"
+      },
+      "sub": {
+        "zh": "火光",
+        "ja": "炎の光",
+        "en": "Flame",
+        "ko": "불빛"
+      },
+      "desc": "warm orange firelight from a campfire low in front at image-left, lighting the mannequin from below and the front, upward shadows, sparks rising, dark night forest behind",
+      "clause": "lit by low campfire in front image-left",
+      "v": [
+        "light_L027_front.webp",
+        "light_L027_diag.webp",
+        "light_L027_side.webp"
+      ],
+      "m": 0
+    },
+    {
+      "id": "L028",
+      "cat": "AR",
+      "r": "general",
+      "n": {
+        "zh": "霓虹灯（标准）",
+        "ja": "ネオン（標準）",
+        "en": "Neon Glow (Standard)",
+        "ko": "네온 (기본)"
+      },
+      "sub": {
+        "zh": "城市夜光",
+        "ja": "街の夜の光",
+        "en": "City Night",
+        "ko": "도시 야경 빛"
+      },
+      "desc": "magenta neon light on the mannequin's right side from image-left and cyan neon light on its left side from image-right, the two colours meeting at the centre line of the figure, colourful reflections on the wet pavement",
+      "clause": "lit by magenta from image-left",
+      "v": [
+        "light_L028_front.webp",
+        "light_L028_diag.webp",
+        null
+      ],
+      "m": 0
+    },
+    {
+      "id": "L029",
+      "cat": "AR",
+      "r": "general",
+      "n": {
+        "zh": "路灯（标准）",
+        "ja": "街灯（標準）",
+        "en": "Street Lamp (Standard)",
+        "ko": "가로등 (기본)"
+      },
+      "sub": {
+        "zh": "城市夜光",
+        "ja": "街の夜の光",
+        "en": "City Night",
+        "ko": "도시 야경 빛"
+      },
+      "desc": "a single sodium street lamp above and slightly behind, orange-yellow 2000 K top light, a cone of light on the pavement around the feet, the face and front in shadow, dark blue night around",
+      "clause": "lit by single sodium lamp above-behind visible",
+      "v": [
+        "light_L029_front.webp",
+        null,
+        "light_L029_side.webp"
+      ],
+      "m": 0
+    },
+    {
+      "id": "L030",
+      "cat": "AR",
+      "r": "general",
+      "n": {
+        "zh": "屏幕光（标准）",
+        "ja": "画面の光（標準）",
+        "en": "Screen Glow (Standard)",
+        "ko": "화면 빛 (기본)"
+      },
+      "sub": {
+        "zh": "室内灯",
+        "ja": "室内照明",
+        "en": "Indoor Lamps",
+        "ko": "실내 조명"
+      },
+      "desc": "cool blue-white light from a screen directly in front at chest height, flat cold light on the front of the mannequin and the sphere, everything behind falling into darkness",
+      "clause": "lit by cool screen light from the front at chest height",
+      "v": [
+        "light_L030_front.webp",
+        null,
+        null
+      ],
+      "m": 0
+    },
+    {
+      "id": "L031",
+      "cat": "AR",
+      "r": "general",
+      "n": {
+        "zh": "串灯（标准）",
+        "ja": "ストリングライト（標準）",
+        "en": "String Lights (Standard)",
+        "ko": "줄조명 (기본)"
+      },
+      "sub": {
+        "zh": "室内灯",
+        "ja": "室内照明",
+        "en": "Indoor Lamps",
+        "ko": "실내 조명"
+      },
+      "desc": "soft warm low light mainly from the many small bulbs behind and around, gentle rim on the outline, front softly lit by a faint warm fill, round bokeh dots in the background",
+      "clause": "lit by many small warm bulbs behind as bokeh",
+      "v": [
+        "light_L031_front.webp",
+        "light_L031_diag.webp",
+        "light_L031_side.webp"
+      ],
+      "m": 0
+    },
+    {
+      "id": "L032",
+      "cat": "AR",
+      "r": "general",
+      "n": {
+        "zh": "车灯（标准）",
+        "ja": "車のヘッドライト（標準）",
+        "en": "Car Headlights (Standard)",
+        "ko": "자동차 헤드라이트 (기본)"
+      },
+      "sub": {
+        "zh": "城市夜光",
+        "ja": "街の夜の光",
+        "en": "City Night",
+        "ko": "도시 야경 빛"
+      },
+      "desc": "two hard white headlight beams from low in front, bright flat front light on the mannequin, long double shadows cast straight back on the road, dark night beyond",
+      "clause": "lit by two low headlight beams from the front",
+      "v": [
+        "light_L032_front.webp",
+        null,
+        null
+      ],
+      "m": 0
+    },
+    {
+      "id": "L033",
+      "cat": "AR",
+      "r": "general",
+      "n": {
+        "zh": "舞台追光（标准）",
+        "ja": "舞台のスポットライト（標準）",
+        "en": "Stage Spotlight (Standard)",
+        "ko": "무대 스포트라이트 (기본)"
+      },
+      "sub": {
+        "zh": "城市夜光",
+        "ja": "街の夜の光",
+        "en": "City Night",
+        "ko": "도시 야경 빛"
+      },
+      "desc": "a single hard white spotlight from high in front, a sharp-edged round pool of light on the stage around the mannequin, everything outside the pool black, faint haze in the beam",
+      "clause": "lit by single hard spotlight from high front",
+      "v": [
+        "light_L033_front.webp",
+        "light_L033_diag.webp",
+        null
+      ],
+      "m": 0
+    },
+    {
+      "id": "L034",
+      "cat": "AR",
+      "r": "general",
+      "n": {
+        "zh": "室内外混合光（标准）",
+        "ja": "屋内外のミックス光（標準）",
+        "en": "Mixed Warm & Cool (Standard)",
+        "ko": "혼합광 (기본)"
+      },
+      "sub": {
+        "zh": "室内灯",
+        "ja": "室内照明",
+        "en": "Indoor Lamps",
+        "ko": "실내 조명"
+      },
+      "desc": "warm 2700 K lamp light on the mannequin's right side from image-left and cool blue dusk light from the window on its left side from image-right, warm and cool meeting across the figure",
+      "clause": "lit by warm lamp from image-left",
+      "v": [
+        "light_L034_front.webp",
+        null,
+        null
+      ],
+      "m": 0
+    },
+    {
+      "id": "L035",
+      "cat": "PO",
+      "r": "general",
+      "n": {
+        "zh": "正面平光（标准）",
+        "ja": "正面フラットライト（標準）",
+        "en": "Flat Front (Standard)",
+        "ko": "정면 플랫 (기본)"
+      },
+      "sub": {
+        "zh": "主光位",
+        "ja": "キーライト位置",
+        "en": "Key Positions",
+        "ko": "키라이트 위치"
+      },
+      "desc": "one large soft light directly behind the camera at lens height, even shadowless light across the whole face, both cheeks and the nose lit equally, almost no shadow under the nose or chin, the sphere lit almost evenly with the highlight at its centre",
+      "clause": "lit by large soft light on the camera axis",
+      "v": [
+        "light_L035_front.webp",
+        "light_L035_diag.webp",
+        "light_L035_side.webp"
+      ],
+      "m": 0
+    },
+    {
+      "id": "L036",
+      "cat": "PO",
+      "r": "general",
+      "n": {
+        "zh": "蝴蝶光（派拉蒙光）（标准）",
+        "ja": "バタフライライト（標準）",
+        "en": "Butterfly (Paramount) (Standard)",
+        "ko": "버터플라이 (기본)"
+      },
+      "sub": {
+        "zh": "主光位",
+        "ja": "キーライト位置",
+        "en": "Key Positions",
+        "ko": "키라이트 위치"
+      },
+      "desc": "one hard light directly in front of the cast and 45 degrees above it, a small symmetrical butterfly-shaped shadow straight down under the nose tip, both cheekbones lit equally with soft shadow beneath them, a shadow under the chin on the neck, the sphere's highlight at top centre",
+      "clause": "lit by hard light straight in front and 45 degrees up",
+      "v": [
+        "light_L036_front.webp",
+        "light_L036_diag.webp",
+        "light_L036_side.webp"
+      ],
+      "m": 0
+    },
+    {
+      "id": "L037",
+      "cat": "PO",
+      "r": "general",
+      "n": {
+        "zh": "环形光（标准）",
+        "ja": "ループライト（標準）",
+        "en": "Loop Light (Standard)",
+        "ko": "루프 (기본)"
+      },
+      "sub": {
+        "zh": "主光位",
+        "ja": "キーライト位置",
+        "en": "Key Positions",
+        "ko": "키라이트 위치"
+      },
+      "desc": "one soft key light 30 degrees to image-left and 30 degrees above, the nose shadow forming a small loop falling down and toward image-right that does not touch the cheek shadow, the image-right side of the face in gentle shadow, the sphere's highlight upper-left",
+      "clause": "lit by soft key 30 degrees image-left and 30 degrees up",
+      "v": [
+        "light_L037_front.webp",
+        "light_L037_diag.webp",
+        null
+      ],
+      "m": 0
+    },
+    {
+      "id": "L038",
+      "cat": "PO",
+      "r": "general",
+      "n": {
+        "zh": "伦勃朗光（标准）",
+        "ja": "レンブラントライト（標準）",
+        "en": "Rembrandt Light (Standard)",
+        "ko": "렘브란트 (기본)"
+      },
+      "sub": {
+        "zh": "主光位",
+        "ja": "キーライト位置",
+        "en": "Key Positions",
+        "ko": "키라이트 위치"
+      },
+      "desc": "one key light 45 degrees to image-left and 45 degrees above, no fill, the image-right side of the face in deep shadow except a small lit inverted triangle on the shadow-side cheek under the eye socket, bounded by the nose shadow and the cheek shadow, the sphere half lit with the terminator crossing diagonally",
+      "clause": "lit by key 45 degrees image-left and 45 up",
+      "v": [
+        "light_L038_front.webp",
+        "light_L038_diag.webp",
+        "light_L038_side.webp"
+      ],
+      "m": 0
+    },
+    {
+      "id": "L041",
+      "cat": "PO",
+      "r": "general",
+      "n": {
+        "zh": "顶光（标准）",
+        "ja": "トップライト（標準）",
+        "en": "Top Light (Standard)",
+        "ko": "탑 라이트 (기본)"
+      },
+      "sub": {
+        "zh": "主光位",
+        "ja": "キーライト位置",
+        "en": "Key Positions",
+        "ko": "키라이트 위치"
+      },
+      "desc": "one hard light directly overhead, the top of the skull, the brow ridge, nose bridge and shoulders bright, the eye sockets falling into dark pools, a short shadow straight down under the nose and a dark band under the chin, the sphere lit only on top",
+      "clause": "lit by hard light straight overhead",
+      "v": [
+        "light_L041_front.webp",
+        "light_L041_diag.webp",
+        "light_L041_side.webp"
+      ],
+      "m": 0
+    },
+    {
+      "id": "L043",
+      "cat": "PO",
+      "r": "general",
+      "n": {
+        "zh": "蚌壳光（标准）",
+        "ja": "クラムシェル（標準）",
+        "en": "Clamshell (Standard)",
+        "ko": "클램셸 (기본)"
+      },
+      "sub": {
+        "zh": "组合布光",
+        "ja": "組み合わせライティング",
+        "en": "Combined Setups",
+        "ko": "조합 조명"
+      },
+      "desc": "a large soft light in front and 40 degrees above plus a soft fill below in front at chest height, very even flattering light on the face, the eye sockets filled in, only a faint shadow under the nose and chin, two catch-like highlights on the sphere (one near the top, one near the bottom)",
+      "clause": "lit by soft key above front plus soft fill below front",
+      "v": [
+        "light_L043_front.webp",
+        "light_L043_diag.webp",
+        "light_L043_side.webp"
+      ],
+      "m": 0
+    },
+    {
+      "id": "L044",
+      "cat": "PO",
+      "r": "general",
+      "n": {
+        "zh": "三点布光（标准）",
+        "ja": "三点照明（標準）",
+        "en": "Three-point Lighting (Standard)",
+        "ko": "3점 조명 (기본)"
+      },
+      "sub": {
+        "zh": "组合布光",
+        "ja": "組み合わせライティング",
+        "en": "Combined Setups",
+        "ko": "조합 조명"
+      },
+      "desc": "a soft key 45 degrees to image-left and 30 degrees above, a weaker fill from image-right at camera height keeping the shadow side readable, and a hard hair light from behind and above tracing the top of the skull and the shoulders, moderate contrast, the sphere showing the key highlight upper-left and a faint rim on top",
+      "clause": "lit by soft key 45 degrees image-left",
+      "v": [
+        "light_L044_front.webp",
+        "light_L044_diag.webp",
+        "light_L044_side.webp"
+      ],
+      "m": 0
+    },
+    {
+      "id": "L045",
+      "cat": "PO",
+      "r": "general",
+      "n": {
+        "zh": "高调（标准）",
+        "ja": "ハイキー（標準）",
+        "en": "High-key (Standard)",
+        "ko": "하이키 (기본)"
+      },
+      "sub": {
+        "zh": "影调",
+        "ja": "トーン",
+        "en": "Tonal Keys",
+        "ko": "톤"
+      },
+      "desc": "bright soft light flooding the whole set from the front and both sides, the backdrop pure white, the cast light and airy with only very faint soft shadows beside the nose and under the chin, almost no dark tones",
+      "clause": "lit by bright soft even light everywhere",
+      "v": [
+        "light_L045_front.webp",
+        "light_L045_diag.webp",
+        "light_L045_side.webp"
+      ],
+      "m": 0
+    },
+    {
+      "id": "L046",
+      "cat": "PO",
+      "r": "general",
+      "n": {
+        "zh": "低调（标准）",
+        "ja": "ローキー（標準）",
+        "en": "Low-key (Standard)",
+        "ko": "로우키 (기본)"
+      },
+      "sub": {
+        "zh": "影调",
+        "ja": "トーン",
+        "en": "Tonal Keys",
+        "ko": "톤"
+      },
+      "desc": "one narrow soft light 60 degrees to image-left and above, lighting only the image-left planes of the forehead, cheekbone, nose and shoulder and the left side of the sphere, everything else falling into black, the backdrop black",
+      "clause": "lit by one narrow light 60 degrees image-left",
+      "v": [
+        "light_L046_front.webp",
+        "light_L046_diag.webp",
+        "light_L046_side.webp"
+      ],
+      "m": 0
+    },
+    {
+      "id": "L047",
+      "cat": "PO",
+      "r": "general",
+      "n": {
+        "zh": "剪影（标准）",
+        "ja": "シルエット（標準）",
+        "en": "Silhouette (Standard)",
+        "ko": "실루엣 (기본)"
+      },
+      "sub": {
+        "zh": "影调",
+        "ja": "トーン",
+        "en": "Tonal Keys",
+        "ko": "톤"
+      },
+      "desc": "the backdrop evenly bright white, no light on the front of the cast or the sphere, both reading as clean solid dark silhouettes with a crisp profile of head, neck and shoulders",
+      "clause": "lit by bright white backdrop",
+      "v": [
+        "light_L047_front.webp",
+        "light_L047_diag.webp",
+        "light_L047_side.webp"
+      ],
+      "m": 0
+    },
+    {
+      "id": "L048",
+      "cat": "FX",
+      "r": "general",
+      "n": {
+        "zh": "青橙双色（标准）",
+        "ja": "ティール&オレンジ（標準）",
+        "en": "Teal & Orange (Standard)",
+        "ko": "틸 & 오렌지 (기본)"
+      },
+      "sub": {
+        "zh": "色彩",
+        "ja": "カラー",
+        "en": "Colour",
+        "ko": "컬러"
+      },
+      "desc": "an orange-gelled light at 60 degrees to image-left and a teal-gelled light at 60 degrees to image-right, the two colours wrapping the two sides of the mannequin and the sphere and blending to a muted tone at the centre",
+      "clause": "lit by orange gel from image-left",
+      "v": [
+        "light_L048_front.webp",
+        null,
+        null
+      ],
+      "m": 0
+    },
+    {
+      "id": "L050",
+      "cat": "FX",
+      "r": "general",
+      "n": {
+        "zh": "紫蓝渐变（标准）",
+        "ja": "パープル&ブルー（標準）",
+        "en": "Purple & Blue (Standard)",
+        "ko": "퍼플 & 블루 (기본)"
+      },
+      "sub": {
+        "zh": "色彩",
+        "ja": "カラー",
+        "en": "Colour",
+        "ko": "컬러"
+      },
+      "desc": "a soft violet light from above-left and a soft blue light from low image-right, the backdrop washed with a violet-to-blue gradient",
+      "clause": "lit by soft violet from above-left",
+      "v": [
+        "light_L050_front.webp",
+        null,
+        null
+      ],
+      "m": 0
+    },
+    {
+      "id": "L051",
+      "cat": "FX",
+      "r": "general",
+      "n": {
+        "zh": "丁达尔光束（标准）",
+        "ja": "光芒（ヤコブの梯子）（標準）",
+        "en": "God Rays in Haze (Standard)",
+        "ko": "빛내림 (기본)"
+      },
+      "sub": {
+        "zh": "投影与体积光",
+        "ja": "投影・ボリュームライト",
+        "en": "Patterns & Volume",
+        "ko": "패턴·볼륨"
+      },
+      "desc": "visible parallel beams of sunlight slanting down through the haze from a high window at image-left, one beam falling across the mannequin, dust in the beams, the rest dim",
+      "clause": "lit by visible slanting light beams through haze from a high window image-left",
+      "v": [
+        "light_L051_front.webp",
+        null,
+        null
+      ],
+      "m": 0
+    },
+    {
+      "id": "L052",
+      "cat": "FX",
+      "r": "general",
+      "n": {
+        "zh": "雾中逆光（标准）",
+        "ja": "霧の逆光（標準）",
+        "en": "Backlit Fog (Standard)",
+        "ko": "안개 역광 (기본)"
+      },
+      "sub": {
+        "zh": "投影与体积光",
+        "ja": "投影・ボリュームライト",
+        "en": "Patterns & Volume",
+        "ko": "패턴·볼륨"
+      },
+      "desc": "a single strong light far behind the mannequin glowing through thick fog, the mannequin a soft grey silhouette against a bright glowing haze, light scattering around the outline",
+      "clause": "lit by strong light behind glowing through thick fog",
+      "v": [
+        "light_L052_front.webp",
+        "light_L052_diag.webp",
+        null
+      ],
+      "m": 0
+    },
+    {
+      "id": "L053",
+      "cat": "FX",
+      "r": "general",
+      "n": {
+        "zh": "窗格投影（标准）",
+        "ja": "窓枠の投影（標準）",
+        "en": "Window Gobo (Standard)",
+        "ko": "창틀 그림자 (기본)"
+      },
+      "sub": {
+        "zh": "投影与体积光",
+        "ja": "投影・ボリュームライト",
+        "en": "Patterns & Volume",
+        "ko": "패턴·볼륨"
+      },
+      "desc": "a hard warm light from 45 degrees image-left projecting a sharp shadow of a four-pane window frame across the mannequin, the sphere and the backdrop",
+      "clause": "lit by hard warm light from image-left projecting a four-pane window shadow across figure and backdrop",
+      "v": [
+        "light_L053_front.webp",
+        null,
+        null
+      ],
+      "m": 0
+    },
+    {
+      "id": "L054",
+      "cat": "FX",
+      "r": "general",
+      "n": {
+        "zh": "树叶投影（标准）",
+        "ja": "木の葉の投影（標準）",
+        "en": "Leaf Gobo (Standard)",
+        "ko": "나뭇잎 그림자 (기본)"
+      },
+      "sub": {
+        "zh": "投影与体积光",
+        "ja": "投影・ボリュームライト",
+        "en": "Patterns & Volume",
+        "ko": "패턴·볼륨"
+      },
+      "desc": "a hard warm light from 45 degrees image-left through a branch of leaves out of frame, projecting sharp leaf shadows across the mannequin, the sphere and the backdrop",
+      "clause": "lit by hard warm light from image-left projecting leaf shadows across figure and backdrop",
+      "v": [
+        "light_L054_front.webp",
+        null,
+        null
+      ],
+      "m": 0
+    },
+    {
+      "id": "L055",
+      "cat": "FX",
+      "r": "general",
+      "n": {
+        "zh": "彩色舞厅点光（标准）",
+        "ja": "ディスコの光の粒（標準）",
+        "en": "Disco Light Spots (Standard)",
+        "ko": "디스코 조명 (기본)"
+      },
+      "sub": {
+        "zh": "色彩",
+        "ja": "カラー",
+        "en": "Colour",
+        "ko": "컬러"
+      },
+      "desc": "many small round spots of coloured light (pink, blue, yellow, green) scattered across the mannequin, the sphere, the floor and the backdrop as if from a mirror ball out of frame, dim ambient light",
+      "clause": "lit by many small coloured light spots scattered across figure",
+      "v": [
+        "light_L055_front.webp",
+        "light_L055_diag.webp",
+        "light_L055_side.webp"
+      ],
+      "m": 0
+    }
+  ]
+}
