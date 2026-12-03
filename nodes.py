@@ -701,8 +701,8 @@ class PoseWearStudio:
 NODE_CLASS_MAPPINGS = {
     "TimeCharStudio": PoseWearStudio,
 }
-# Stable internal keys above keep saved workflows loadable; only the visible
-# names change. English display uses "Time CharStudio".
+# No legacy alias is registered: old workflows need the node re-added once.
+# English display uses "Time CharStudio".
 # NOTE: TimeCharStudioImageBatch (null-safe batch image) has been moved to the
 # Time-image custom node package (custom_nodes/Time-image/image_batch.py).
 NODE_DISPLAY_NAME_MAPPINGS = {
