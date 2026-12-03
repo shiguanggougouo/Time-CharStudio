@@ -96,22 +96,6 @@ def _blank_image():
     return None
 
 
-def _placeholder_image():
-    # A lane that had a selection but could not be loaded still returns a valid
-    # 1x1 image, so direct PreviewImage connections never crash on None.
-    return torch.zeros((1, 1, 1, 3), dtype=torch.float32)
-
-
-def _normalize_legacy_path(value):
-    # Old saved workflows point at Time_models/cloth; the library moved to
-    # Time_models/CharStudio. Rewrite at load time so those workflows work.
-    if not isinstance(value, str):
-        return value
-    return (value.replace("Time_models\\\\cloth", "Time_models\\\\CharStudio")
-                 .replace("Time_models\\cloth", "Time_models\\CharStudio")
-                 .replace("Time_models/cloth", "Time_models/CharStudio"))
-
-
 @lru_cache(maxsize=1)
 def _external_costume_index():
     index = {}
@@ -695,8 +679,6 @@ class PoseWearStudio:
                 if selected_view:
                     item["path"] = selected_view
             raw = item.get("path", "") if isinstance(item, dict) else ""
-            raw = _normalize_legacy_path(raw)
-            had_selection = bool(raw)
             is_remote = str(raw).startswith("https://")
             path = str(raw) if is_remote else (Path(raw).resolve() if raw else None)
             if path and lane == "pose" and item.get("depth") and not is_remote:
@@ -708,10 +690,10 @@ class PoseWearStudio:
                     images.append(image)
                     actual.append({"lane": lane, "path": str(path), "rect": item.get("rect"), "mirror": bool(item.get("mirror")), "width": int(image.shape[2]), "height": int(image.shape[1])})
                 except Exception:
-                    images.append(_placeholder_image() if had_selection else _blank_image())
+                    images.append(_blank_image())
                     actual.append({"lane": lane, "path": "", "width": 0, "height": 0})
             else:
-                images.append(_placeholder_image() if had_selection else _blank_image())
+                images.append(_blank_image())
                 actual.append({"lane": lane, "path": "", "width": 0, "height": 0})
         return {"ui": {"timecharstudio_selection": actual}, "result": tuple(images)}
 
