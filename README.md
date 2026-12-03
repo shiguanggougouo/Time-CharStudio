@@ -30,11 +30,17 @@ comfy node install time-charstudio
 
 ## 素材目录
 
-默认素材根目录为：
+角色工坊的图像素材已打包上传至夸克网盘：
+
+**下载：** https://pan.quark.cn/s/3cb9e5efe7cb
+
+下载后解压，把 `Time_models` 文件夹放到 **ComfyUI 的 `models` 目录**下，最终路径为：
 
 ```text
 ComfyUI/models/Time_models/CharStudio/
 ```
+
+放好后重启 ComfyUI，素材库中即可看到人像、服装、姿势、发型、场景、光线六类参考图。
 
 当前代码默认使用 `H:\Comfyui_win_H3\ComfyUI\models\Time_models\CharStudio`。如果安装在不同机器，请在 `nodes.py` 中修改 `GHIL_ROOT`，然后重启 ComfyUI。
 
