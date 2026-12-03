@@ -72,7 +72,8 @@ def _remote_cache_path(url, layout="remote"):
 
 def _remote_cache_get(url, layout="remote"):
     try:
-        return _remote_cache_path(url, layout).read_bytes()
+        cache_file = _remote_cache_path(url, layout)
+        return cache_file.read_bytes()
     except OSError:
         return None
 

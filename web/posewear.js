@@ -19,7 +19,7 @@ function itemPreviewUrl(item, lane) {
   return item?.previewUrl || item?.url || item?.imageUrl || "";
 }
 const effectPreviewUrls = new WeakMap();
-const effectPreviewRequests = new WeakMap();
+const effectPreviewSeqMap = new WeakMap();
 const imageDimensionCache = new Map();
 function showSourceDimensions(card, lane, item) {
   const label = card.querySelector(".tc-preview-dimensions");
@@ -45,21 +45,21 @@ function showEffectPreview(image, item, lane) {
   const signature = JSON.stringify({ lane, path: item.path, rect: item.rect, cropEnabled: item.cropEnabled, mirror: item.mirror, depth: item.depth, effects: item.effects });
   if (image.dataset.effectPreviewSignature === signature) return;
   image.dataset.effectPreviewSignature = signature;
-  const sequence = (effectPreviewRequests.get(image) || 0) + 1;
-  effectPreviewRequests.set(image, sequence);
+  const sequence = (effectPreviewSeqMap.get(image) || 0) + 1;
+  effectPreviewSeqMap.set(image, sequence);
   image.classList.add("pw-effect-loading");
   fetch("/posewear/effect-preview", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ lane, item }) })
     .then(response => { if (!response.ok) throw new Error(`HTTP ${response.status}`); return response.blob(); })
     .then(blob => {
       const url = URL.createObjectURL(blob);
-      if (!image.isConnected || effectPreviewRequests.get(image) !== sequence) { URL.revokeObjectURL(url); return; }
+      if (!image.isConnected || effectPreviewSeqMap.get(image) !== sequence) { URL.revokeObjectURL(url); return; }
       const prior = effectPreviewUrls.get(image);
       image.onload = () => { image.classList.remove("pw-effect-loading"); if (prior) URL.revokeObjectURL(prior); image.onload = null; };
       image.onerror = () => { image.classList.remove("pw-effect-loading"); URL.revokeObjectURL(url); image.onerror = null; };
       effectPreviewUrls.set(image, url);
       image.src = url;
     })
-    .catch(() => { if (image.isConnected && effectPreviewRequests.get(image) === sequence) image.classList.remove("pw-effect-loading"); });
+    .catch(() => { if (image.isConnected && effectPreviewSeqMap.get(image) === sequence) image.classList.remove("pw-effect-loading"); });
 }
 const ZH_EN = {
   "Time・角色工坊": "Time CharStudio", "▦ 素材库": "▦ Library", "✧ 创作台": "✧ Studio", "♧ 我的⌄": "♧ My⌄",
@@ -1307,7 +1307,7 @@ function renderNodePreview(node, actual = null) {
         showEffectPreview(img, previewItem, lane);
       } else {
         img.style.transform = previewItem.mirror ? "scaleX(-1)" : "";
-        effectPreviewRequests.set(img, (effectPreviewRequests.get(img) || 0) + 1);
+        effectPreviewSeqMap.set(img, (effectPreviewSeqMap.get(img) || 0) + 1);
         img.classList.remove("pw-effect-loading"); delete img.dataset.effectPreviewSignature;
         const oldUrl = effectPreviewUrls.get(img); if (oldUrl) { URL.revokeObjectURL(oldUrl); effectPreviewUrls.delete(img); }
         img.src = src;
