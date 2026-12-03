@@ -72,7 +72,7 @@ const ZH_EN = {
   "姿态": "Postures", "人物造型": "People & styles", "服饰": "Clothing", "环境与物件": "Scenes & objects", "从左侧选择参考素材": "Select reference assets from the left", "该分类暂无素材。": "No assets in this category.", "当前分类没有匹配素材。": "No matching assets in this category.",
   "手动裁剪": "Crop image", "恢复原图": "Restore original", "自由": "Free", "确认裁剪": "Apply crop", "取消": "Cancel", "确定": "Confirm", "角度": "Angle", "体系": "Set", "类型": "Type", "发长": "Hair length", "季节": "Season", "颜色": "Color", "单品": "Item",
   "正在定位素材…": "Locating asset…", "正在载入分类并定位…": "Loading categories and locating…", "把图片拖到这里，添加到当前文件夹": "Drop images here to add them to the current folder", "还没有收藏组合。先在工作台选好素材，再点“收藏组合”。": "No saved presets yet. Select assets in Studio, then choose Save preset.", "空组合": "Empty preset", "视角": "View",
-  "选择随机包含的分类": "Choose categories for random", "设置随机包含的分类": "Set categories for random", "暂无更新信息，v1.0 发布后会补充。": "No release notes yet. Notes will be added with v1.0.",
+  "选择随机包含的分类": "Choose categories for random", "设置随机包含的分类": "Set categories for random",
 };
 Object.assign(ZH_EN, {
   "分区":"Section", "一级分类":"Primary category", "体系":"Pose system", "姿势":"Pose", "姿势分类":"Pose type", "角度":"View angle", "视角":"View", "发色":"Hair color", "发长":"Hair length", "发型":"Hairstyle", "分类":"Category",
@@ -189,7 +189,9 @@ function makeDialog(node, target = null) {
       setTitle(".pw-theme-toggle", language === "zh" ? (theme === "dark" ? "切换浅色" : "切换深色") : (theme === "dark" ? "Switch to light theme" : "Switch to dark theme"));
       setTitle(".pw-updates-toggle", language === "zh" ? "最新更新" : "Latest updates");
       setText(".pw-updates-popover b", language === "zh" ? "最新更新" : "Latest updates");
-      setText(".pw-updates-popover p", language === "zh" ? "暂无更新信息，v1.0 发布后会补充。" : ZH_EN["暂无更新信息，v1.0 发布后会补充。"]);
+      setText(".pw-updates-popover p", language === "zh"
+        ? "Time・角色工坊 v1.0 正式发布！\n\n· 六轨参考一站备齐：人像 / 服装 / 姿势 / 发型 / 场景 / 光线\n· 缩略图本地缓存，素材库秒开；双击裁剪、多视角切换随手就来\n· 随机搭配 + 收藏组合，灵感不等待；六路图像输出直接接入工作流\n· 中英双语、明暗主题、素材来源透明可查，用得顺手也用得放心"
+        : "Time CharStudio v1.0 is here!\n\n· Six asset lanes in one place: portrait, costume, pose, hair, scene and lighting\n· Locally cached thumbnails keep the library instant, with crop editing and multi-view browsing one click away\n· Random combos and saved presets spark ideas fast; six image outputs plug straight into your workflow\n· Bilingual UI, light and dark themes, and clear source credits - create with confidence");
       root.classList.toggle("pw-theme-dark", theme === "dark");
     } finally {
       if (wasObserving && root.isConnected) localeObserver.observe(root, LOCALE_OBSERVER_OPTIONS);
@@ -1699,7 +1701,7 @@ app.registerExtension({
     const hiddenNames = ["selection_json", "prompt", "width", "height", ...CATS.map(([id]) => `random_${id}`)];
     for (const w of node.widgets || []) if (hiddenNames.includes(w.name)) { w.hidden = true; w.computeSize = () => [0, -4]; }
     const panel = document.createElement("section"); panel.className = "tc-node-panel";
-    panel.innerHTML = `<div class="tc-node-toolbar"><b>已选参考图</b><div><button class="tc-randomize-enabled" type="button">随机搭配</button><button class="tc-open-workbench">打开工作台</button></div></div><div class="tc-node-grid">${CATS.map(([id, label]) => `<article class="tc-preview-card" data-lane="${id}"><div class="tc-preview-image" tabindex="0" role="button" aria-label="${label}预览，使用方向键切换素材"><img hidden><span class="tc-preview-empty">未选择</span><button class="tc-preview-random" type="button" title="随机选择${label}">随机</button><div class="tc-preview-arrows"><button type="button" data-move="-1" title="上一个素材">‹</button><button type="button" data-move="1" title="下一个素材">›</button><button type="button" data-category="-1" title="上一个分类">⌃</button><button type="button" data-category="1" title="下一个分类">⌄</button></div></div><div class="tc-preview-meta"><b>${label}</b><small class="tc-preview-dimensions">—</small><label><input type="checkbox">每次生成随机</label></div></article>`).join("")}</div>`;
+    panel.innerHTML = `<div class="tc-node-toolbar"><b>已选参考图</b><div><button class="tc-randomize-enabled" type="button">随机搭配</button><button class="tc-open-workbench">打开工作台</button></div></div><div class="tc-node-grid">${CATS.map(([id, label]) => `<article class="tc-preview-card" data-lane="${id}"><div class="tc-preview-image" tabindex="0" role="button" aria-label="${label}预览，使用方向键切换素材"><img hidden><span class="tc-preview-empty">未选择</span><button class="tc-preview-random" type="button" title="随机选择${label}">随机</button><div class="tc-preview-arrows"><button type="button" data-move="-1" title="上一个素材">‹</button><button type="button" data-move="1" title="下一个素材">›</button><button type="button" data-category="-1" title="上一个分类">⌃</button><button type="button" data-category="1" title="下一个分类">⌄</button></div></div><div class="tc-preview-meta"><b>${label}</b><small class="tc-preview-dimensions">—</small><label title="每次生成随机"><input type="checkbox">每次生成随机</label></div></article>`).join("")}</div>`;
     node.__timeClothPreview = panel;
     panel.querySelector(".tc-open-workbench").onclick = () => makeDialog(node);
     panel.querySelector(".tc-randomize-enabled").onclick = () => void randomizeEnabledNodeAssets(node);

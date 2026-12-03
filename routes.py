@@ -357,14 +357,20 @@ def _gallery_items(lane):
     folder = GHIL_ROOT / folder_name
     items = []
     known_metadata = _metadata(folder)
-    # Curated galleries use img/ and thumbs/. Match thumbnails by filename stem.
+    # Curated galleries use img/ and thumbs/. Match thumbnails by relative path,
+    # never by stem alone: costume has same-named thumbs in Cartoon/ and the
+    # real-photo root, and a stem map lets the wrong one win.
     image_dir = folder / "img"
     if not image_dir.is_dir():
         image_dir = folder
     if image_dir.is_dir():
         labels = known_metadata
         thumbs = GHIL_ROOT / "thumbs" / folder_name
-        thumb_map = {p.stem.casefold(): p for p in thumbs.rglob("*") if thumbs.is_dir() and p.is_file() and p.suffix.lower() in EXTS}
+        thumb_map = {
+            p.relative_to(thumbs).with_suffix("").as_posix().casefold(): p
+            for p in thumbs.rglob("*")
+            if thumbs.is_dir() and p.is_file() and p.suffix.lower() in EXTS
+        }
         pose_groups = {}
         seen_pose_groups = set()
         if lane == "pose":
@@ -377,7 +383,8 @@ def _gallery_items(lane):
             relative_parts = {part.casefold() for part in path.relative_to(folder).parts}
             if not path.is_file() or path.suffix.lower() not in EXTS or "depth" in relative_parts or "nsfw" in relative_parts or "18+" in relative_parts:
                 continue
-            thumb = thumb_map.get(path.stem.casefold())
+            thumb_key = path.relative_to(image_dir).with_suffix("").as_posix().casefold()
+            thumb = thumb_map.get(thumb_key)
             info = labels.get(path.stem.casefold(), {})
             details = info.get("details", {})
             if lane == "pose" and details.get("体系") in {"全身单人・性感系", "双人缠绵"}:
@@ -391,7 +398,6 @@ def _gallery_items(lane):
             if lane == "pose" and details:
                 for view in sorted(pose_groups.get((details.get("体系"), details.get("姿势编号")), []), key=lambda row: (row.get("角度") != "正面", row.get("角度", ""))):
                     view_path = image_dir / Path(str(view.get("原图", ""))).name
-                    view_thumb = thumb_map.get(view_path.stem.casefold())
                     if view_path.is_file():
                         depth_path = GHIL_ROOT / "pose" / "depth" / f"{view_path.stem}.webp"
                         white_thumb = _ensure_thumbnail(view_path)
@@ -401,7 +407,7 @@ def _gallery_items(lane):
                         views.append({"angle": view.get("角度", ""), "path": str(view_path.resolve()), "url": white_url, "thumb": thumb_url, "depthUrl": "/posewear/asset?path=" + quote(depth_path.relative_to(GHIL_ROOT).as_posix(), safe="") if depth_path.is_file() else white_url, "depthThumbUrl": "/posewear/asset?path=" + quote(depth_thumb.relative_to(GHIL_ROOT).as_posix(), safe="") if depth_thumb else thumb_url})
                 if views:
                     path = Path(views[0]["path"])
-                    thumb = thumb_map.get(path.stem.casefold(), thumb)
+                    thumb = thumb_map.get(path.relative_to(image_dir).with_suffix("").as_posix().casefold(), thumb)
             items.append(_asset_entry(path, info.get("name", path.stem), thumb, info.get("category", "").strip(), info.get("description", ""), info.get("facets", {}), info.get("keywords", ""), views))
 
     # The anime costume catalogs contain source URLs and metadata only; images
