@@ -1,6 +1,6 @@
 [project]
 name = "time-charstudio"
-version = "1.0.1"
+version = "1.0.2"
 description = "A local-first ComfyUI reference workbench with six asset lanes (person, costume, pose, hair, scene, other), crop editing, per-lane random selection, saved presets, multi-view browsing, and six image outputs."
 requires-python = ">=3.10"
 # torch, Pillow, NumPy and OpenCV are provided by ComfyUI. Never list torch here:
