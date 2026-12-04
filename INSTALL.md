@@ -8,4 +8,4 @@
 
 工作台选择、裁剪和随机状态会自动写入节点。点击「♡ 收藏组合」保存组合；顶部「我的」可载入、改名和删除预设。素材库选中会同步替换工作台同类素材。远程素材缩略图会缓存到 `thumbs/` 下的对应目录，切角度优先读本地缓存。
 
-素材根目录默认为 `H:\Comfyui_win_H3\ComfyUI\models\Time_models\CharStudio`。在其中按类别放置的自定义素材可直接浏览；从工作台上传的图像保存在 `CharStudio\自定义\<类别>`。换机器时请修改 `nodes.py` 中的 `GHIL_ROOT` 后重启。
+素材根目录默认跟随 ComfyUI 的 `models` 目录，即 `ComfyUI/models/Time_models/CharStudio`；Windows / Linux / macOS 通用。网盘素材包里的 `_metadata/` 提供分类索引，不需要额外安装 `ai-pose-gallery-zh`。在其中按类别放置的自定义素材可直接浏览；从工作台上传的图像保存在 `CharStudio/自定义/<类别>`。换机器或改存放位置时，用工作台里「重置筛选」右侧的齿轮按钮设置，不用改代码。

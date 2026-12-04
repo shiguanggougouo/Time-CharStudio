@@ -1,3 +1,9 @@
+# Copyright (c) 2026 shiguanggougouo
+# Licensed under the Time image / Time CharStudio Personal Use License (see LICENSE).
+# Use is permitted; modifying or redistributing as another node/package
+# without prior written permission is prohibited.
+# https://github.com/shiguanggougouo/Time-CharStudio
+
 import json
 import random
 import hashlib
@@ -8,6 +14,8 @@ from collections import OrderedDict
 from functools import lru_cache
 from pathlib import Path
 from urllib.parse import quote, urlsplit
+
+import folder_paths
 
 import numpy as np
 import torch
@@ -21,16 +29,101 @@ SHISEI_SCENE_INDEX = ROOT / "data" / "shisei-scenes.json"
 SHISEI_SCENE_MEDIA = "https://shisei-media.indaloop.app/images/scene/plain/"
 SHISEI_LIGHT_INDEX = ROOT / "data" / "shisei-lights.json"
 SHISEI_LIGHT_MEDIA = "https://shisei-media.indaloop.app/images/light/plain/"
-GHIL_ROOT = Path(r"H:\Comfyui_win_H3\ComfyUI\models\Time_models\CharStudio").resolve()
-POSE_GALLERY_ROOT = Path(r"H:\Comfyui_win_H3\ComfyUI\custom_nodes\ai-pose-gallery-zh").resolve()
 LANES = ("person", "clothing", "pose", "hairstyle", "scene", "other")
 LABELS = ("人像", "服装", "姿势", "发型", "场景", "其它素材")
 EXTS = {".png", ".jpg", ".jpeg", ".webp", ".bmp"}
+# ---- Cross-platform, user-configurable asset root -------------------------
+# Default follows ComfyUI's own models directory, so the same code works on
+# Windows / Linux / macOS without editing source.  A user can override the
+# root from the workbench UI; the choice is stored in ComfyUI's user dir.
+_COMFY_BASE = Path(getattr(folder_paths, "base_path", ROOT.parent.parent)).resolve()
+_ASSET_CONFIG_DIR = Path(getattr(folder_paths, "user_directory", _COMFY_BASE / "user")).resolve() / "time_charstudio"
+_ASSET_CONFIG_PATH = _ASSET_CONFIG_DIR / "asset_root.json"
+_ASSET_ROOT_CACHED = None
+
+
+def _default_asset_root():
+    models = Path(getattr(folder_paths, "models_dir", _COMFY_BASE / "models")).resolve()
+    return (models / "Time_models" / "CharStudio").resolve()
+
+
+def _read_asset_root_config():
+    try:
+        raw = json.loads(_ASSET_CONFIG_PATH.read_text(encoding="utf-8")).get("path")
+        if raw:
+            path = Path(str(raw)).expanduser()
+            if not path.is_absolute():
+                path = _COMFY_BASE / path
+            return path.resolve()
+    except (OSError, ValueError, TypeError):
+        pass
+    return _default_asset_root()
+
+
+def asset_root():
+    """Current asset library root. Cached; refreshed when settings change."""
+    global _ASSET_ROOT_CACHED
+    if _ASSET_ROOT_CACHED is None:
+        _ASSET_ROOT_CACHED = _read_asset_root_config()
+    return _ASSET_ROOT_CACHED
+
+
+def set_asset_root(path):
+    """Validate, persist and activate a new asset root. Returns the Path."""
+    global _ASSET_ROOT_CACHED
+    candidate = Path(str(path).strip()).expanduser()
+    if not candidate.is_absolute():
+        candidate = _COMFY_BASE / candidate
+    candidate = candidate.resolve()
+    if not candidate.is_dir():
+        raise ValueError(f"目录不存在: {candidate}")
+    _ASSET_CONFIG_DIR.mkdir(parents=True, exist_ok=True)
+    _ASSET_CONFIG_PATH.write_text(json.dumps({"path": str(candidate)}, ensure_ascii=False, indent=2), encoding="utf-8")
+    _ASSET_ROOT_CACHED = candidate
+    return candidate
+
+
+def reset_asset_root():
+    """Remove the user override and fall back to the default root."""
+    global _ASSET_ROOT_CACHED
+    try:
+        _ASSET_CONFIG_PATH.unlink()
+    except OSError:
+        pass
+    _ASSET_ROOT_CACHED = _default_asset_root()
+    return _ASSET_ROOT_CACHED
+
+
+def asset_root_info():
+    root = asset_root()
+    dirs = ("portrait", "costume", "pose", "hair", "Scene", "other", "thumbs")
+    return {
+        "path": str(root),
+        "default": str(_default_asset_root()),
+        "exists": root.is_dir(),
+        "dirs": {name: (root / name).is_dir() for name in dirs},
+        "config": str(_ASSET_CONFIG_PATH),
+        "custom": _ASSET_CONFIG_PATH.is_file(),
+    }
+
+
+def catalog_root():
+    """Catalog metadata shipped inside the asset package, not in the code repo."""
+    return asset_root() / "_metadata"
+
+
+def remote_cache_root():
+    return asset_root() / "thumbs" / "remote"
+
+
+def asset_metadata_path():
+    return asset_root() / "posewear_asset_metadata.json"
+
+
 SELFIE_SEGMENTER_PATH = ROOT.parent.parent / "models" / "background_removal" / "selfie_segmenter.tflite"
 INSPYRENET_CHECKPOINT = Path.home() / ".transparent-background" / "ckpt_base.pth"
 _BACKGROUND_MASK_CACHE = OrderedDict()
 _BACKGROUND_MASK_LOCK = threading.RLock()
-REMOTE_CACHE_ROOT = GHIL_ROOT / "thumbs" / "remote"
 
 
 def _remote_cache_path(url, layout="remote"):
@@ -44,8 +137,8 @@ def _remote_cache_path(url, layout="remote"):
         size = parts[-2] if len(parts) >= 2 else "w300"
         if Path(name).name == name and name.lower().endswith(".webp") and size in {"w300", "w900"}:
             if layout == "Scene":
-                return GHIL_ROOT / "thumbs" / "Scene" / size / name
-            return GHIL_ROOT / "thumbs" / "other" / "Lighting" / size / name
+                return asset_root() / "thumbs" / "Scene" / size / name
+            return asset_root() / "thumbs" / "other" / "Lighting" / size / name
     elif layout == "catalog":
         # CharDB / Gia-Anime catalogue images. Route into the thumbs folder
         # that mirrors the local gallery subfolder, keyed by the source row.
@@ -63,11 +156,11 @@ def _remote_cache_path(url, layout="remote"):
                 "costume/anime"
             )
             if Path(name).name == name and name.lower().endswith((".webp", ".jpg", ".jpeg", ".png")):
-                target = GHIL_ROOT / "thumbs"
+                target = asset_root() / "thumbs"
                 for part in subdir.split("/"):
                     target = target / part
                 return target / name
-    return REMOTE_CACHE_ROOT / (hashlib.sha256(str(url).encode("utf-8")).hexdigest() + ".webp")
+    return remote_cache_root() / (hashlib.sha256(str(url).encode("utf-8")).hexdigest() + ".webp")
 
 
 def _remote_cache_get(url, layout="remote"):
@@ -100,7 +193,7 @@ def _blank_image():
 def _external_costume_index():
     index = {}
     for filename in ("costume-anime-zh.json", "costume-gia-anime-zh.json"):
-        source_file = POSE_GALLERY_ROOT / "data" / filename
+        source_file = catalog_root() / filename
         try:
             rows = json.loads(source_file.read_text(encoding="utf-8-sig"))
         except (OSError, ValueError):
@@ -482,7 +575,7 @@ def _load_image(path, crop=None, max_size=None):
 def _pose_variant_path(path, depth=False):
     if not depth or path.parent.name.casefold() == "depth":
         return path
-    depth_path = GHIL_ROOT / "pose" / "depth" / f"{path.stem}.webp"
+    depth_path = asset_root() / "pose" / "depth" / f"{path.stem}.webp"
     return depth_path if depth_path.is_file() else path
 
 
@@ -490,12 +583,12 @@ def _lane_records(lane):
     gallery = {"person": "portrait", "clothing": "costume", "pose": "pose", "hairstyle": "hair", "scene": "Scene", "other": "other"}
     custom = {"person": "人像", "clothing": "服装", "pose": "姿势", "hairstyle": "发型", "scene": "场景", "other": "其它素材"}
     records = []
-    gallery_root = GHIL_ROOT / gallery.get(lane, "__none__")
+    gallery_root = asset_root() / gallery.get(lane, "__none__")
     categories = {}
     primary_categories = {}
     pose_angles = {}
     excluded_ids = set()
-    metadata_dir = POSE_GALLERY_ROOT / "data"
+    metadata_dir = catalog_root()
     for metadata_file in (metadata_dir.glob("*.json") if metadata_dir.is_dir() else ()):
         try:
             data = json.loads(metadata_file.read_text(encoding="utf-8-sig"))
@@ -551,7 +644,7 @@ def _lane_records(lane):
                 if lane == "clothing" and category_dir.name.casefold() == "hanfu":
                     angle = {"front": "正面", "diag": "斜侧", "side": "侧面", "back": "背面"}.get(p.stem.rsplit("_", 1)[-1].casefold(), "")
                 records.append((p, folder_category, folder_category, angle))
-    extra = GHIL_ROOT / "自定义" / custom[lane]
+    extra = asset_root() / "自定义" / custom[lane]
     if extra.is_dir():
         for p in extra.rglob("*"):
             if p.is_file() and p.suffix.lower() in EXTS and "thumbs" not in p.parts:
@@ -683,7 +776,7 @@ class PoseWearStudio:
             path = str(raw) if is_remote else (Path(raw).resolve() if raw else None)
             if path and lane == "pose" and item.get("depth") and not is_remote:
                 path = _pose_variant_path(path, depth=True)
-            allowed = (_external_costume_record(path) or _external_scene_record(path) or _external_light_record(path)) if is_remote else (path and (ROOT.resolve() in path.parents or GHIL_ROOT in path.parents))
+            allowed = (_external_costume_record(path) or _external_scene_record(path) or _external_light_record(path)) if is_remote else (path and (ROOT.resolve() in path.parents or asset_root() in path.parents))
             if allowed and (is_remote or (path.is_file() and path.suffix.lower() in EXTS)):
                 try:
                     image = _load_image(path, item)

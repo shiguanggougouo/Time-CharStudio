@@ -1,3 +1,11 @@
+/*
+ * Copyright (c) 2026 shiguanggougouo
+ * Licensed under the Time image / Time CharStudio Personal Use License (see LICENSE).
+ * Use is permitted; modifying or redistributing as another node/package
+ * without prior written permission is prohibited.
+ * https://github.com/shiguanggougouo/Time-CharStudio
+ */
+
 import { app } from "/scripts/app.js";
 
 const CATS = [
@@ -64,6 +72,7 @@ function showEffectPreview(image, item, lane) {
 const ZH_EN = {
   "Time・角色工坊": "Time CharStudio", "▦ 素材库": "▦ Library", "✧ 创作台": "✧ Studio", "♧ 我的⌄": "♧ My⌄",
   "版权致谢": "Credits",
+  "素材识别路径": "Asset library path", "素材目录需包含 portrait / costume / pose / hair / Scene / other / thumbs 子文件夹，结构与下载的素材包一致。": "The asset folder must contain portrait / costume / pose / hair / Scene / other / thumbs subfolders, matching the downloaded asset pack.", "当前路径": "Current path", "恢复默认路径": "Restore default", "保存并刷新": "Save & refresh", "取消": "Cancel", "默认": "Default", "路径不能为空。": "Path cannot be empty.", "保存失败。": "Could not save.", "已保存，素材库已刷新。": "Saved. Library refreshed.", "恢复默认失败。": "Could not restore default.", "已恢复默认路径。": "Default path restored.", "设置素材识别路径": "Set asset library path",
   "素材浏览": "Browse assets", "素材选择": "Browse assets", "搜索素材名称或编号…": "Search by name or ID…", "加载更多": "Load more", "＋ 上传图片": "＋ Upload image", "文件夹": "Folder", "＋ 添加素材": "＋ Add assets", "＋ 添加文件夹": "＋ Add folder",
   "参考面板": "Reference board", "单击选中，双击素材手动裁剪": "Click to select; double-click to crop", "♡ 收藏组合": "♡ Save preset",
   "← 工作台": "← Studio", "搜索名称、分类或关键词": "Search names, categories, or keywords", "重置筛选": "Reset filters", "☷ 更多筛选": "☷ More filters", "⚙ 分类筛选": "⚙ Filter settings", "⚙ 筛选设置": "⚙ Filter settings", "白模图": "White model", "深度图": "Depth map",
@@ -93,6 +102,11 @@ function makeDialog(node, target = null) {
   settingsButton.textContent = "⚙ 筛选设置";
   toolbar.insertBefore(settingsButton, searchInput);
   toolbar.insertBefore(resetButton, searchInput);
+  const pathButton = document.createElement("button");
+  pathButton.className = "pw-path-settings";
+  pathButton.title = "设置素材识别路径";
+  pathButton.textContent = "⚙";
+  toolbar.insertBefore(pathButton, resetButton.nextSibling);
   const poseModeButton = document.createElement("button");
   poseModeButton.type = "button"; poseModeButton.className = "pw-pose-display";
   toolbar.insertBefore(poseModeButton, searchInput);
@@ -105,7 +119,7 @@ function makeDialog(node, target = null) {
   try { uiSettings = JSON.parse(localStorage.getItem(settingsKey) || "{}"); } catch {}
   let language = uiSettings.language === "en" ? "en" : "zh", theme = uiSettings.theme === "dark" ? "dark" : "light";
   const tools = document.createElement("div"); tools.className = "pw-header-tools";
-  tools.innerHTML = `<button class="pw-credits-toggle" type="button">版权致谢</button><button class="pw-language" type="button" aria-label="界面语言"><span data-language="zh">中文</span><span data-language="en">EN</span></button><button class="pw-theme-toggle" type="button"></button><button class="pw-updates-toggle" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><i></i></button><div class="pw-updates-popover" hidden><b></b><p></p></div>`;
+  tools.innerHTML = `<button class="pw-credits-toggle" type="button">版权致谢</button><button class="pw-language" type="button" aria-label="界面语言"><span data-language="zh">中文</span><span data-language="en">EN</span></button><button class="pw-theme-toggle" type="button"></button><button class="pw-updates-toggle" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg></button><div class="pw-updates-popover" hidden><b></b><div class="pw-updates-body"></div></div>`;
   root.querySelector("header").insertBefore(tools, root.querySelector(".pw-close"));
   const creditsOverlay = document.createElement("div");
   creditsOverlay.className = "pw-credits-overlay";
@@ -189,9 +203,17 @@ function makeDialog(node, target = null) {
       setTitle(".pw-theme-toggle", language === "zh" ? (theme === "dark" ? "切换浅色" : "切换深色") : (theme === "dark" ? "Switch to light theme" : "Switch to dark theme"));
       setTitle(".pw-updates-toggle", language === "zh" ? "最新更新" : "Latest updates");
       setText(".pw-updates-popover b", language === "zh" ? "最新更新" : "Latest updates");
-      setText(".pw-updates-popover p", language === "zh"
-        ? "Time・角色工坊 v1.0 正式发布！\n\n· 六轨参考一站备齐：人像 / 服装 / 姿势 / 发型 / 场景 / 光线\n· 缩略图本地缓存，素材库秒开；双击裁剪、多视角切换随手就来\n· 随机搭配 + 收藏组合，灵感不等待；六路图像输出直接接入工作流\n· 中英双语、明暗主题、素材来源透明可查，用得顺手也用得放心"
-        : "Time CharStudio v1.0 is here!\n\n· Six asset lanes in one place: portrait, costume, pose, hair, scene and lighting\n· Locally cached thumbnails keep the library instant, with crop editing and multi-view browsing one click away\n· Random combos and saved presets spark ideas fast; six image outputs plug straight into your workflow\n· Bilingual UI, light and dark themes, and clear source credits - create with confidence");
+      const updatesBody = $(".pw-updates-popover .pw-updates-body");
+      if (updatesBody) {
+        const html = language === "zh"
+          ? `<section class="pw-update-entry"><h4>Time・角色工坊 v1.1 更新</h4><p>· 素材路径支持手动指定：换盘、跨平台、改存放位置，工作台里点一下就能切换，不用改代码\n· 随机逻辑全面修正：分类筛选真正生效，随机搭配、逐条随机、重置筛选都按你选的分类走\n· 白模姿态素材已剔除 NSFW 内容，可放心使用\n· 裁剪体验优化：默认干净打开，裁剪框与启用状态随预设记忆，开关状态一眼可辨</p></section>`
+            + `<div class="pw-updates-history-label">历史版本</div>`
+            + `<section class="pw-update-entry"><h4>Time・角色工坊 v1.0 正式发布</h4><p>· 六轨参考一站备齐：人像 / 服装 / 姿势 / 发型 / 场景 / 光线\n· 缩略图本地缓存，素材库秒开；双击裁剪、多视角切换随手就来\n· 随机搭配 + 收藏组合，灵感不等待；六路图像输出直接接入工作流\n· 中英双语、明暗主题、素材来源透明可查，用得顺手也用得放心</p></section>`
+          : `<section class="pw-update-entry"><h4>Time CharStudio v1.1 update</h4><p>· Set the asset root by hand: switch drives, platforms or folders right in the studio - no code edits needed\n· Randomizer fixed: category filters now really apply, from random combos to per-lane shuffle and reset\n· NSFW images removed from white-model pose assets, safe to use with confidence\n· Cropping refined: opens clean by default, remembers your crop box and enabled state with each preset</p></section>`
+            + `<div class="pw-updates-history-label">History</div>`
+            + `<section class="pw-update-entry"><h4>Time CharStudio v1.0 is here!</h4><p>· Six asset lanes in one place: portrait, costume, pose, hair, scene and lighting\n· Locally cached thumbnails keep the library instant, with crop editing and multi-view browsing one click away\n· Random combos and saved presets spark ideas fast; six image outputs plug straight into your workflow\n· Bilingual UI, light and dark themes, and clear source credits - create with confidence</p></section>`;
+        if (updatesBody.innerHTML !== html) updatesBody.innerHTML = html;
+      }
       root.classList.toggle("pw-theme-dark", theme === "dark");
     } finally {
       if (wasObserving && root.isConnected) localeObserver.observe(root, LOCALE_OBSERVER_OPTIONS);
@@ -267,7 +289,7 @@ let active = "clothing", assets = {}, page = 0, libraryFilters = {}, libraryFace
   function renderCards() {
     cards.innerHTML = CATS.filter(([id]) => slots[id]).map(([id, label]) => {
       const item = slots[id];
-      return `<article class="pw-card ${focusedLane === id ? "selected" : ""}" data-card="${id}"><div class="pw-card-image"><img loading="lazy" class="${item.mirror ? "pw-mirrored" : ""}" src="${itemPreviewUrl(item, id)}" alt="${label}"><button type="button" class="pw-card-delete" data-remove="${id}" title="删除${label}素材">×</button></div><b>${label}</b><small class="pw-resolution" data-resolution="${id}"></small><div class="pw-card-tools"><button type="button" data-replace="${id}" title="替换：重新选择素材">↻</button><button type="button" data-mirror="${id}" class="${item.mirror ? "active" : ""}" title="镜像：水平翻转图像">⇄</button>${id === "pose" ? `<button type="button" data-pose-mode class="${item.depth ? "active" : ""}" title="${item.depth ? "深度图：单击切回白模图" : "白模图：单击切到深度图"}">${item.depth ? "◒" : "◐"}</button>` : ""}<button type="button" data-crop-toggle="${id}" class="${item.cropEnabled !== false ? "active" : ""}" title="裁剪：打开裁剪设置">✂</button><button type="button" data-background="${id}" class="${item.effects?.removeBackground?.enabled ? "active" : ""}" title="扣除背景：设置方式、强度或浅灰底">▧</button><button type="button" data-color="${id}" class="${item.effects?.color?.enabled ? "active" : ""}" title="调色：自然饱和度、亮度、对比度、曝光">◐</button></div></article>`;
+      return `<article class="pw-card ${focusedLane === id ? "selected" : ""}" data-card="${id}"><div class="pw-card-image"><img loading="lazy" class="${item.mirror ? "pw-mirrored" : ""}" src="${itemPreviewUrl(item, id)}" alt="${label}"><button type="button" class="pw-card-delete" data-remove="${id}" title="删除${label}素材">×</button></div><b>${label}</b><small class="pw-resolution" data-resolution="${id}"></small><div class="pw-card-tools"><button type="button" data-replace="${id}" title="替换：重新选择素材">↻</button><button type="button" data-mirror="${id}" class="${item.mirror ? "active" : ""}" title="镜像：水平翻转图像">⇄</button>${id === "pose" ? `<button type="button" data-pose-mode class="${item.depth ? "active" : ""}" title="${item.depth ? "深度图：单击切回白模图" : "白模图：单击切到深度图"}">${item.depth ? "◒" : "◐"}</button>` : ""}<button type="button" data-crop-toggle="${id}" class="${Array.isArray(item.rect) && item.rect.length === 4 && item.cropEnabled !== false ? "active" : ""}" title="裁剪：打开裁剪设置">✂</button><button type="button" data-background="${id}" class="${item.effects?.removeBackground?.enabled ? "active" : ""}" title="扣除背景：设置方式、强度或浅灰底">▧</button><button type="button" data-color="${id}" class="${item.effects?.color?.enabled ? "active" : ""}" title="调色：自然饱和度、亮度、对比度、曝光">◐</button></div></article>`;
     }).join("") || "<p class='pw-empty'>从左侧选择参考素材</p>";
     cards.querySelectorAll(".pw-card img").forEach(img => img.addEventListener("load", () => {
       const id = img.closest("[data-card]").dataset.card, item = slots[id];
@@ -306,11 +328,13 @@ let active = "clothing", assets = {}, page = 0, libraryFilters = {}, libraryFace
     renderNodePreview(node);
   }
   function selectAsset(asset, lane) {
-    const item = { ...asset, basePath: asset.path, x: 50, y: 50, zoom: 100, cropEnabled: asset.cropEnabled !== false };
+    const item = { ...asset, basePath: asset.path, x: 50, y: 50, zoom: 100, cropEnabled: asset.cropEnabled === true };
     const selectedView = item.views?.find(view => view.path === item.currentView) || item.views?.[0];
     if (selectedView) { item.path = selectedView.path; item.url = selectedView.thumb; item.imageUrl = selectedView.url; item.depth = !!slots.pose?.depth; }
-    if (cropPresets[lane]) {
-      item.rect = [...cropPresets[lane]];
+    const preset = readCropPreset(cropPresets[lane]);
+    if (preset) {
+      item.rect = [...preset.rect];
+      item.cropEnabled = preset.cropEnabled;
       item.previewUrl = cropPreviewUrl(item);
     }
     return item;
@@ -333,7 +357,7 @@ let active = "clothing", assets = {}, page = 0, libraryFilters = {}, libraryFace
   }
   function openCropEditor(item, onConfirm, lane = active) {
     const overlay = document.createElement("div"); overlay.className = "pw-crop-editor";
-    overlay.innerHTML = `<section class="pw-crop-dialog"><header><b>裁剪设置</b><span class="pw-crop-dims"></span><button class="pw-crop-close">×</button></header><div class="pw-crop-body"><nav class="pw-ratios"><button class="pw-restore" type="button">恢复原图</button>${["自由", "1:1", "2:3", "3:2", "3:4", "4:3", "9:16", "16:9", "21:9", "1:2", "2:1"].map((r, i) => `<button data-ratio="${r}" class="${i === 0 ? "active" : ""}">${r}</button>`).join("")}</nav><div class="pw-crop-stage"><div class="pw-crop-surface"><img draggable="false"></div></div></div><footer><label class="pw-crop-apply"><input type="checkbox" ${cropPresets[lane] ? "checked" : ""}><span>应用到之后选择的${CATS.find(c => c[0] === lane)?.[1] || "同类"}</span></label><label class="pw-effect-enable"><input type="checkbox" ${item.cropEnabled !== false ? "checked" : ""}><span>启用裁剪效果</span></label><span class="pw-crop-help">拖动选区移动，拖边或角点调整</span><button class="pw-crop-confirm">确认</button></footer></section>`;
+    overlay.innerHTML = `<section class="pw-crop-dialog"><header><b>裁剪设置</b><span class="pw-crop-dims"></span><button class="pw-crop-close">×</button></header><div class="pw-crop-body"><nav class="pw-ratios"><button class="pw-restore" type="button">恢复原图</button>${["自由", "1:1", "2:3", "3:2", "3:4", "4:3", "9:16", "16:9", "21:9", "1:2", "2:1"].map((r, i) => `<button data-ratio="${r}" class="${i === 0 ? "active" : ""}">${r}</button>`).join("")}</nav><div class="pw-crop-stage"><div class="pw-crop-surface"><img draggable="false"></div></div></div><footer><label class="pw-crop-apply"><input type="checkbox"><span>应用到之后选择的${CATS.find(c => c[0] === lane)?.[1] || "同类"}</span></label><label class="pw-effect-enable"><input type="checkbox" ${Array.isArray(item.rect) && item.rect.length === 4 && item.cropEnabled !== false ? "checked" : ""}><span>启用裁剪效果</span></label><span class="pw-crop-help">拖动选区移动，拖边或角点调整</span><button class="pw-crop-confirm">确认</button></footer></section>`;
     root.append(overlay);
     const img = overlay.querySelector("img"), surface = overlay.querySelector(".pw-crop-surface"), selection = document.createElement("div");
     selection.className = "pw-crop-selection";
@@ -362,7 +386,7 @@ let active = "clothing", assets = {}, page = 0, libraryFilters = {}, libraryFace
       const stage = overlay.querySelector(".pw-crop-stage"), scale = Math.min((stage.clientWidth - 30) / natural.w, (stage.clientHeight - 30) / natural.h);
       surface.style.width = `${natural.w * scale}px`; surface.style.height = `${natural.h * scale}px`;
       const saved = item.rect;
-      rect = saved?.length === 4 ? { x: saved[0] * natural.w, y: saved[1] * natural.h, w: saved[2] * natural.w, h: saved[3] * natural.h } : { x: natural.w * .1, y: natural.h * .08, w: natural.w * .8, h: natural.h * .84 };
+      rect = Array.isArray(saved) && saved.length === 4 ? { x: saved[0] * natural.w, y: saved[1] * natural.h, w: saved[2] * natural.w, h: saved[3] * natural.h } : { x: 0, y: 0, w: natural.w, h: natural.h };
       update();
     };
     overlay.querySelector(".pw-ratios").addEventListener("click", e => {
@@ -405,9 +429,11 @@ let active = "clothing", assets = {}, page = 0, libraryFilters = {}, libraryFace
         item.cropEnabled = true;
         item.cropWidth = Math.round(rect.w); item.cropHeight = Math.round(rect.h);
         item.previewUrl = cropPreviewUrl(item);
-        if (overlay.querySelector(".pw-crop-apply input").checked) cropPresets[lane] = [...item.rect];
-        else delete cropPresets[lane];
+        const applyPreset = !!overlay.querySelector(".pw-crop-apply input").checked;
         item.cropEnabled = !!overlay.querySelector(".pw-effect-enable input").checked;
+        // Only record the preset when explicitly asked to; an unticked box leaves
+        // any existing preset untouched instead of silently deleting it.
+        if (applyPreset) cropPresets[lane] = { rect: [...item.rect], cropEnabled: item.cropEnabled };
         onConfirm?.();
       }
       if (confirm && !rect) item.cropEnabled = false;
@@ -436,7 +462,7 @@ let active = "clothing", assets = {}, page = 0, libraryFilters = {}, libraryFace
     }).join("") || "<p class='pw-empty'>当前分类没有匹配素材。</p>";
     $(".pw-more").hidden = list.length <= limit;
   }
-  function firstSubFacet(lane) { return ({ person: "发长", clothing: "分类", pose: "姿势分类", hairstyle: "发型", scene: "分类", other: "分类" })[lane] || "文件夹"; }
+  function firstSubFacet(lane) { return randomFacetFor(lane); }
   function folderValue(lane, folder) { return lane === "clothing" && folder.toLowerCase() === "hanfu" ? "汉服" : folder; }
   function categoryCounts(lane) {
     const counts = new Map(), firstFacet = firstSubFacet(lane);
@@ -887,6 +913,97 @@ let active = "clothing", assets = {}, page = 0, libraryFilters = {}, libraryFace
     modal.addEventListener("keydown", e => { if (e.key === "Escape") close(); });
     modal.tabIndex = -1; modal.focus();
   }
+  async function openAssetRootDialog() {
+    let info;
+    try {
+      info = await (await fetch("/posewear/asset-root")).json();
+    } catch (error) {
+      info = { path: "", default: "", dirs: {}, error: String(error) };
+    }
+    const dirNames = {
+      portrait: "人像", costume: "服装", pose: "姿势", hair: "发型",
+      Scene: "场景", other: "其它素材", thumbs: "缩略图缓存",
+    };
+    const renderDirs = state => Object.entries(dirNames).map(([key, label]) => {
+      const ok = Boolean(state.dirs?.[key]);
+      return `<span class="pw-root-dir ${ok ? "ok" : "missing"}">${ok ? "✓" : "✗"} ${escapeHTML(label)}</span>`;
+    }).join("");
+    const modal = document.createElement("div");
+    modal.className = "pw-random-overlay";
+    modal.innerHTML = `<section class="pw-root-dialog">
+      <h2>${localized("素材识别路径")}</h2>
+      <p class="pw-root-hint">${localized("素材目录需包含 portrait / costume / pose / hair / Scene / other / thumbs 子文件夹，结构与下载的素材包一致。")}</p>
+      <label class="pw-root-label">${localized("当前路径")}<input class="pw-root-input" spellcheck="false" value="${escapeHTML(info.path || "")}"></label>
+      <div class="pw-root-dirs">${renderDirs(info)}</div>
+      <p class="pw-root-status" hidden></p>
+      <div class="pw-root-actions">
+        <button class="pw-root-reset">${localized("恢复默认路径")}</button>
+        <button class="pw-root-save">${localized("保存并刷新")}</button>
+        <button class="pw-root-cancel">${localized("取消")}</button>
+      </div>
+      <p class="pw-root-default">${localized("默认")}: ${escapeHTML(info.default || "")}</p>
+    </section>`;
+    root.append(modal);
+    const input = modal.querySelector(".pw-root-input");
+    const dirs = modal.querySelector(".pw-root-dirs");
+    const status = modal.querySelector(".pw-root-status");
+    const showStatus = (message, ok) => {
+      status.hidden = false;
+      status.textContent = message;
+      status.className = `pw-root-status ${ok ? "ok" : "error"}`;
+    };
+    const applyInfo = data => {
+      input.value = data.path || "";
+      dirs.innerHTML = renderDirs(data);
+    };
+    const close = () => { modal.remove(); if (!library.hidden) renderLibrary(); };
+    modal.querySelector(".pw-root-cancel").addEventListener("click", close);
+    modal.addEventListener("click", e => { if (e.target === modal) close(); });
+    modal.addEventListener("keydown", e => { if (e.key === "Escape") close(); });
+    modal.querySelector(".pw-root-save").addEventListener("click", async () => {
+      const value = input.value.trim();
+      if (!value) return showStatus(localized("路径不能为空。"), false);
+      try {
+        const response = await fetch("/posewear/asset-root", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ path: value }),
+        });
+        const data = await response.json();
+        if (!response.ok || !data.ok) {
+          showStatus(data.error || localized("保存失败。"), false);
+          if (data.dirs) dirs.innerHTML = renderDirs(data);
+          return;
+        }
+        galleryCache = null;
+        applyInfo(data);
+        showStatus(localized("已保存，素材库已刷新。"), true);
+        if (!library.hidden) renderLibrary();
+      } catch (error) {
+        showStatus(String(error), false);
+      }
+    });
+    modal.querySelector(".pw-root-reset").addEventListener("click", async () => {
+      try {
+        const response = await fetch("/posewear/asset-root", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "reset" }),
+        });
+        const data = await response.json();
+        if (!response.ok || !data.ok) return showStatus(data.error || localized("恢复默认失败。"), false);
+        galleryCache = null;
+        applyInfo(data);
+        showStatus(localized("已恢复默认路径。"), true);
+        if (!library.hidden) renderLibrary();
+      } catch (error) {
+        showStatus(String(error), false);
+      }
+    });
+    modal.tabIndex = -1;
+    modal.focus();
+  }
+
   function loadPreset(id) {
     const preset = readPresets().find(p => p.id === id); if (!preset) return;
     for (const [lane] of CATS) slots[lane] = preset.selection?.[lane] || null;
@@ -1116,7 +1233,14 @@ let active = "clothing", assets = {}, page = 0, libraryFilters = {}, libraryFace
   });
   $(".pw-library-reset").addEventListener("click", () => {
     libraryFilters = {}; delete primarySelections[active]; libraryFacetFilters = {}; librarySubFilter = ""; libraryFavoritesOnly = false; libraryPage = 0;
-    $(".pw-library-search").value = ""; renderLibrary();
+    // Also clear the random scope stored in selection_json. renderLibrary() rewrites
+    // libraryScopes / libraryRandomPaths, but nobody resets randomCategories, so the
+    // node random buttons keep filtering an empty pool after a "reset".
+    randomCategories[active] = ["*"];
+    delete libraryRandomPaths[active];
+    $(".pw-library-search").value = "";
+    persist();
+    renderLibrary();
   });
   $(".pw-library-lanes").addEventListener("click", e => {
     const button = e.target.closest("[data-library-lane]"); if (button) openLibrary(button.dataset.libraryLane);
@@ -1126,6 +1250,7 @@ let active = "clothing", assets = {}, page = 0, libraryFilters = {}, libraryFace
     persist();
   });
   $(".pw-random-settings").addEventListener("click", openRandomCategoryDialog);
+  pathButton.addEventListener("click", openAssetRootDialog);
   poseModeButton.addEventListener("click", () => { poseDisplayDepth = !poseDisplayDepth; if (slots.pose) slots.pose.depth = poseDisplayDepth; renderItems(); renderLibrary(); renderCards(); persist(); });
   $(".pw-library-search").addEventListener("input", () => { libraryPage = 0; renderLibrary(); });
   $(".pw-library-more").addEventListener("click", () => { libraryPage++; renderLibrary(); });
@@ -1321,6 +1446,68 @@ function renderNodePreview(node, actual = null) {
   });
 }
 
+// Crop presets used to be plain [x,y,w,h] arrays; new ones also keep the enable
+// flag so "apply to later selections" restores both the rect and the on/off state.
+function readCropPreset(value) {
+  if (Array.isArray(value) && value.length === 4) return { rect: [...value], cropEnabled: true }; // legacy
+  if (value && Array.isArray(value.rect) && value.rect.length === 4) return { rect: [...value.rect], cropEnabled: value.cropEnabled !== false };
+  return null;
+}
+
+// Shared random-scope matching for the node buttons and the library.
+// "Filter settings" stores values of firstSubFacet(lane) (clothing -> "分类",
+// pose -> "姿势分类"), NOT asset.category (which is the primary facet).
+const RANDOM_FACET = { person: "发长", clothing: "分类", pose: "姿势分类", hairstyle: "发型", scene: "分类", other: "分类" };
+const TC_FAVORITES_KEY = "time-cloth-favorites-v1";
+function randomFacetFor(lane) { return RANDOM_FACET[lane] || "文件夹"; }
+function randomFavoritePaths(selected, lane) {
+  const paths = new Set(Array.isArray(selected?.__randomFavorites?.[lane]) ? selected.__randomFavorites[lane] : []);
+  try {
+    const saved = JSON.parse(localStorage.getItem(TC_FAVORITES_KEY) || "[]");
+    if (Array.isArray(saved)) for (const item of saved) if (item?.path && (!item.lane || item.lane === lane)) paths.add(item.path);
+  } catch {}
+  return paths;
+}
+function matchesRandomCategories(asset, lane, categories, selected) {
+  // Missing / empty / ["*"] means "no restriction". An empty array is treated
+  // as "all" so unchecking every box can never silently kill the random buttons.
+  if (!Array.isArray(categories) || !categories.length || categories.includes("*")) return true;
+  const facet = randomFacetFor(lane);
+  const values = asset?.facets?.[facet] || [];
+  const candidates = values.length ? values : (asset?.category ? [asset.category] : []);
+  if (candidates.some(value => categories.includes(value))) return true;
+  return categories.includes("收藏") && randomFavoritePaths(selected, lane).has(asset?.path);
+}
+// A stale __randomPaths scope (URLs / old absolute paths) must not empty the pool.
+function randomScopedPool(pool, lane, selected) {
+  const scope = selected?.__randomPaths?.[lane];
+  if (!pool.length || !Array.isArray(scope) || !scope.length) return pool;
+  const filtered = pool.filter(asset => {
+    const views = randomScopeViews(asset, lane, selected);
+    return views === null || views.length > 0;
+  });
+  if (filtered.length) return filtered;
+  console.warn(`[Time-CharStudio] ${lane}: 随机路径范围无匹配（${scope.length} 条），已忽略该限制。`);
+  try { delete selected.__randomPaths[lane]; } catch {}
+  return pool;
+}
+function reportRandomSkip(lane, selected, total) {
+  console.warn(`[Time-CharStudio] 随机跳过 ${lane}：候选池为空（素材共 ${total} 个）。分类=${JSON.stringify(selected?.__randomCategories?.[lane])} 路径范围=${JSON.stringify(selected?.__randomPaths?.[lane])}`);
+  try {
+    const id = "tc-random-skip-toast";
+    let box = document.getElementById(id);
+    if (!box) {
+      box = document.createElement("div"); box.id = id;
+      box.style.cssText = "position:fixed;right:18px;bottom:18px;z-index:99999;max-width:400px;padding:10px 14px;border-radius:8px;background:#3a2a2a;color:#ffd9d9;font:13px/1.6 sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.35);pointer-events:none;transition:opacity .3s";
+      document.body.append(box);
+    }
+    box.textContent = `随机未生效（${lane}）：候选池为空。检查「⚙ 筛选设置」的分类/路径范围，或点「重置筛选」恢复。`;
+    box.style.opacity = "1";
+    clearTimeout(box._timer);
+    box._timer = setTimeout(() => { box.style.opacity = "0"; }, 4000);
+  } catch {}
+}
+
 async function getNodeAssetPool(node, lane) {
   if (galleryCache?.[lane]?.length) return galleryCache[lane];
   try {
@@ -1338,9 +1525,10 @@ function saveNodeAsset(node, lane, asset) {
   const item = { ...asset, x: 50, y: 50, zoom: 100 };
   let prior = {}; try { prior = JSON.parse(widget.value || "{}")[lane] || {}; } catch {}
   if (prior.effects) item.effects = prior.effects;
-  const rect = selected.__cropPresets?.[lane];
-  if (Array.isArray(rect) && rect.length === 4) {
-    item.rect = [...rect];
+  const preset = readCropPreset(selected.__cropPresets?.[lane]);
+  if (preset) {
+    item.rect = [...preset.rect];
+    item.cropEnabled = preset.cropEnabled;
     item.previewUrl = `/posewear/crop-preview?${new URLSearchParams({ path: item.path, rect: item.rect.join(",") })}`;
   }
   selected[lane] = item;
@@ -1553,13 +1741,9 @@ async function moveNodeAsset(node, lane, direction, categoryDirection = 0) {
   let selected = {};
   try { selected = JSON.parse(node.widgets?.find(w => w.name === "selection_json")?.value || "{}"); } catch {}
   const categories = selected.__randomCategories?.[lane];
-  const allowed = asset => !Array.isArray(categories) || categories.includes("*") || categories.includes(asset.category);
-  const filtered = pool.filter(asset => {
-    if (!allowed(asset)) return false;
-    const views = randomScopeViews(asset, lane, selected);
-    return views === null || views.length > 0;
-  });
-  if (!filtered.length) return;
+  const allowed = asset => matchesRandomCategories(asset, lane, categories, selected);
+  const filtered = randomScopedPool(pool.filter(allowed), lane, selected);
+  if (!filtered.length) { reportRandomSkip(lane, selected, pool.length); return; }
   const current = selected[lane];
   let next;
   if (categoryDirection) {
@@ -1586,18 +1770,19 @@ async function randomizeNodeAsset(node, lane) {
   try { selected = JSON.parse(widget.value || "{}"); } catch {}
   const poolData = await getNodeAssetPool(node, lane);
   const categories = selected.__randomCategories?.[lane];
-  let pool = poolData.filter(asset => !Array.isArray(categories) || categories.includes("*") || categories.includes(asset.category));
-  pool = pool.filter(asset => { const views = randomScopeViews(asset, lane, selected); return views === null || views.length > 0; });
+  let pool = poolData.filter(asset => matchesRandomCategories(asset, lane, categories, selected));
+  pool = randomScopedPool(pool, lane, selected);
   if (lane === "pose") pool = pool.filter(asset => selected.__poseAngleFilter === "全部" || asset.views?.some(view => view.angle === (selected.__poseAngleFilter || "正面")));
   if (lane === "hairstyle" && selected.__hairColorFilter !== "全部") pool = pool.filter(asset => asset.views?.some(view => view.angle === (selected.__hairColorFilter || "棕发")));
   if (lane === "clothing" && selected.__hanfuViewFilter !== "全部") pool = pool.filter(asset => asset.category !== "汉服" || asset.views?.some(view => view.angle === (selected.__hanfuViewFilter || "正面")));
-  if (!pool.length) return;
+  if (!pool.length) { reportRandomSkip(lane, selected, poolData.length); return; }
   const asset = { ...pool[Math.floor(Math.random() * pool.length)], x: 50, y: 50, zoom: 100, effects: selected[lane]?.effects };
   if (lane === "pose") choosePoseRandomView(asset, selected);
   else chooseGroupedRandomView(asset, lane, selected);
-  const rect = selected.__cropPresets?.[lane];
-  if (Array.isArray(rect) && rect.length === 4) {
-    asset.rect = [...rect];
+  const preset = readCropPreset(selected.__cropPresets?.[lane]);
+  if (preset) {
+    asset.rect = [...preset.rect];
+    asset.cropEnabled = preset.cropEnabled;
     asset.previewUrl = `/posewear/crop-preview?${new URLSearchParams({ path: asset.path, rect: asset.rect.join(",") })}`;
   }
   selected[lane] = asset;
@@ -1610,24 +1795,25 @@ async function randomizeEnabledNodeAssets(node) {
   const widget = node.widgets?.find(w => w.name === "selection_json");
   if (!widget) return;
   const lanes = CATS.map(([lane]) => lane).filter(lane => !!node.widgets?.find(w => w.name === `random_${lane}`)?.value);
-  if (!lanes.length) return;
+  if (!lanes.length) { console.warn("[Time-CharStudio] 随机搭配：没有任何分类勾选「每次生成随机」。"); return; }
   let selected = {};
   try { selected = JSON.parse(widget.value || "{}"); } catch {}
   const pools = await Promise.all(lanes.map(lane => getNodeAssetPool(node, lane)));
   lanes.forEach((lane, index) => {
     const categories = selected.__randomCategories?.[lane];
-    let pool = pools[index].filter(asset => !Array.isArray(categories) || categories.includes("*") || categories.includes(asset.category));
-    pool = pool.filter(asset => { const views = randomScopeViews(asset, lane, selected); return views === null || views.length > 0; });
+    let pool = pools[index].filter(asset => matchesRandomCategories(asset, lane, categories, selected));
+    pool = randomScopedPool(pool, lane, selected);
     if (lane === "pose") pool = pool.filter(asset => selected.__poseAngleFilter === "全部" || asset.views?.some(view => view.angle === (selected.__poseAngleFilter || "正面")));
     if (lane === "hairstyle" && selected.__hairColorFilter !== "全部") pool = pool.filter(asset => asset.views?.some(view => view.angle === (selected.__hairColorFilter || "棕发")));
     if (lane === "clothing" && selected.__hanfuViewFilter !== "全部") pool = pool.filter(asset => asset.category !== "汉服" || asset.views?.some(view => view.angle === (selected.__hanfuViewFilter || "正面")));
-    if (!pool.length) return;
+    if (!pool.length) { reportRandomSkip(lane, selected, pools[index].length); return; }
     const asset = { ...pool[Math.floor(Math.random() * pool.length)], x: 50, y: 50, zoom: 100, effects: selected[lane]?.effects };
     if (lane === "pose") choosePoseRandomView(asset, selected);
     else chooseGroupedRandomView(asset, lane, selected);
-    const rect = selected.__cropPresets?.[lane];
-    if (Array.isArray(rect) && rect.length === 4) {
-      asset.rect = [...rect];
+    const preset = readCropPreset(selected.__cropPresets?.[lane]);
+    if (preset) {
+      asset.rect = [...preset.rect];
+      asset.cropEnabled = preset.cropEnabled;
       asset.previewUrl = `/posewear/crop-preview?${new URLSearchParams({ path: asset.path, rect: asset.rect.join(",") })}`;
     }
     selected[lane] = asset;

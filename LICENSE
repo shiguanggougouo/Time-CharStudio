@@ -1,27 +1,52 @@
-MIT License
+Time image / Time CharStudio 个人使用许可协议
+Time image / Time CharStudio Personal Use License
 
+版本 1.0  |  生效日期：2026-12-04
+
+版权所有 (c) 2026 shiguanggougouo
 Copyright (c) 2026 shiguanggougouo
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+适用对象 / SCOPE
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+本许可适用于以下两个项目及其随附的源代码、前端资源、目录数据、文档与素材索引（以下统称“本软件”）：
 
----
+- Time image  —— https://github.com/shiguanggougouo/Time-image
+- Time CharStudio / Time・角色工坊 —— https://github.com/shiguanggougouo/Time-CharStudio
 
-This package contains only original code written for Time image. It bundles
-no third-party source code and no model weights, so the MIT License above
-applies to the entire distributed package, including commercial use.
+
+授予的权利 / GRANT OF RIGHTS
+
+在遵守本许可的前提下，著作权人授予您以下权利：
+
+1. 下载、安装本软件到您自己的 ComfyUI 环境；
+2. 在您自己的 ComfyUI 工作流中使用本软件及其输出；用本软件创作的图像等成果可用于任何用途，包括商业用途；
+3. 为适配您本地环境而调整本地配置（例如素材路径、界面语言、节点颜色）。
+
+
+明确的限制 / RESTRICTIONS
+
+未经著作权人事先书面许可，您不得：
+
+1. 修改、改编、翻译本软件的源代码、前端资源或目录数据后重新分发（无论是否收费、无论是否署名）；
+2. 将本软件的全部或部分内容打包、合并进其他节点、插件或软件包；
+3. 以其他名称发布本软件的衍生版本，或声称其为原创作品；
+4. 移除、遮蔽或更改任何版权声明、作者署名或本许可文本；
+5. 出售、出租本软件本身。
+
+违反上述任何限制，本许可自动终止，并构成对著作权的侵犯。许可终止后，您必须立即停止使用并删除本软件的所有副本。
+
+
+第三方素材 / THIRD-PARTY ASSETS
+
+Time CharStudio 的部分素材可能包含第三方内容，其权利归各自创作者所有，并受其各自的授权条款约束。本许可不覆盖、也不转让任何第三方素材的权利。请查阅项目 README 中的来源与授权说明。
+
+
+免责声明 / DISCLAIMER
+
+本软件按“现状”提供，不提供任何明示或暗示的担保，包括但不限于适销性、特定用途适用性和不侵权的担保。著作权人对因使用本软件产生的任何损失不承担责任。
+
+
+完整协议 / ENTIRE AGREEMENT
+
+本许可构成您与著作权人之间就本软件的完整协议，取代此前所有口头或书面的理解。本许可未明确授予的权利均予保留。

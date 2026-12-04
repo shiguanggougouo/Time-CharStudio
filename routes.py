@@ -1,3 +1,9 @@
+# Copyright (c) 2026 shiguanggougouo
+# Licensed under the Time image / Time CharStudio Personal Use License (see LICENSE).
+# Use is permitted; modifying or redistributing as another node/package
+# without prior written permission is prohibited.
+# https://github.com/shiguanggougouo/Time-CharStudio
+
 """Local GHIL gallery API used by the Time CharStudio workbench."""
 import json
 import io
@@ -13,7 +19,7 @@ from aiohttp import web
 from PIL import Image
 from server import PromptServer
 
-from .nodes import EXTS, GHIL_ROOT, LANES, POSE_GALLERY_ROOT, ROOT, _download_external_costume, _download_external_light, _download_external_scene, _external_costume_categories, _external_costume_index, _external_costume_record, _external_light_index, _external_light_record, _external_scene_index, _external_scene_record, _load_image, _open_asset_image, _pose_variant_path, _remote_cache_path
+from .nodes import EXTS, LANES, ROOT, asset_metadata_path, asset_root, asset_root_info, catalog_root, reset_asset_root, set_asset_root, _download_external_costume, _download_external_light, _download_external_scene, _external_costume_categories, _external_costume_index, _external_costume_record, _external_light_index, _external_light_record, _external_scene_index, _external_scene_record, _load_image, _open_asset_image, _pose_variant_path, _remote_cache_path
 
 _GALLERY = {
     "person": ("portrait", "人像"),
@@ -82,14 +88,14 @@ def _file_signature(path):
 def _gallery_signature(lane):
     """Everything that can change a lane's generated item list."""
     folder_name, custom_name = _GALLERY[lane]
-    folder = GHIL_ROOT / folder_name
+    folder = asset_root() / folder_name
     sig = {
         "tree": _tree_signature(folder),
-        "custom": _tree_signature(GHIL_ROOT / "自定义" / custom_name),
-        "thumbs": _tree_signature(GHIL_ROOT / "thumbs" / folder_name),
+        "custom": _tree_signature(asset_root() / "自定义" / custom_name),
+        "thumbs": _tree_signature(asset_root() / "thumbs" / folder_name),
     }
     # Metadata JSON files consumed by _metadata / external indexes / catalogs.
-    data_dir = POSE_GALLERY_ROOT / "data"
+    data_dir = catalog_root()
     meta_names = {
         "pose": ("pose-zh.json",),
         "clothing": ("costume-zh.json", "costume-gia-anime-zh.json", "costume-shisei-zh.json", "costume-anime-zh.json"),
@@ -97,19 +103,19 @@ def _gallery_signature(lane):
         "hairstyle": (),
     }.get(folder_name.casefold(), ())
     sig["meta"] = tuple(_file_signature(data_dir / name) for name in meta_names)
-    sig["asset_meta"] = _file_signature(_ASSET_METADATA_PATH) if "_ASSET_METADATA_PATH" in globals() else None
+    sig["asset_meta"] = _file_signature(asset_metadata_path())
     # Local cache of remote catalog thumbnails decides whether URLs point local.
     if lane == "scene":
-        sig["cache"] = _tree_signature(GHIL_ROOT / "thumbs" / "Scene")
+        sig["cache"] = _tree_signature(asset_root() / "thumbs" / "Scene")
         sig["catalog"] = _file_signature(ROOT / "data" / "shisei-scenes.json")
     elif lane == "other":
-        sig["cache"] = _tree_signature(GHIL_ROOT / "thumbs" / "other" / "Lighting")
+        sig["cache"] = _tree_signature(asset_root() / "thumbs" / "other" / "Lighting")
         sig["catalog"] = _file_signature(ROOT / "data" / "shisei-lights.json")
     elif lane in ("clothing", "hairstyle", "pose"):
-        sig["cache"] = _tree_signature(GHIL_ROOT / "thumbs" / "hair")
-        sig["cache2"] = _tree_signature(GHIL_ROOT / "thumbs" / "costume")
+        sig["cache"] = _tree_signature(asset_root() / "thumbs" / "hair")
+        sig["cache2"] = _tree_signature(asset_root() / "thumbs" / "costume")
         if lane == "pose":
-            sig["cache3"] = _tree_signature(GHIL_ROOT / "thumbs" / "pose" / "animepose")
+            sig["cache3"] = _tree_signature(asset_root() / "thumbs" / "pose" / "animepose")
     return sig
 
 
@@ -167,7 +173,7 @@ def _invalidate_gallery(lane=None):
 
 
 def _thumbnail_path(path):
-    return (GHIL_ROOT / "thumbs" / path.resolve().relative_to(GHIL_ROOT).with_suffix(".webp")).resolve()
+    return (asset_root() / "thumbs" / path.resolve().relative_to(asset_root()).with_suffix(".webp")).resolve()
 
 
 def _ensure_thumbnail(path):
@@ -187,14 +193,14 @@ def _ensure_thumbnail(path):
 
 def _gallery_folders(lane):
     gallery_name, custom_name = _GALLERY[lane]
-    root = GHIL_ROOT / gallery_name
+    root = asset_root() / gallery_name
     values, locations = [], {}
-    if root.is_dir() and "自定义" not in root.relative_to(GHIL_ROOT).parts:
+    if root.is_dir() and "自定义" not in root.relative_to(asset_root()).parts:
         for child in root.iterdir():
             if child.is_dir() and child.name.casefold() not in _INTERNAL_DIRS:
                 values.append(child.name)
                 locations[child.name] = "gallery-root"
-    custom = GHIL_ROOT / "自定义" / custom_name
+    custom = asset_root() / "自定义" / custom_name
     if custom.is_dir():
         for child in custom.iterdir():
             if child.is_dir():
@@ -207,9 +213,9 @@ def _gallery_folders(lane):
 
 
 def _asset_entry(path, label, thumb=None, category="", description="", facets=None, keywords="", views=None):
-    rel = path.relative_to(GHIL_ROOT).as_posix()
+    rel = path.relative_to(asset_root()).as_posix()
     thumb = thumb if thumb and thumb.is_file() else _ensure_thumbnail(path)
-    thumb_rel = thumb.relative_to(GHIL_ROOT).as_posix() if thumb and thumb.is_file() else rel
+    thumb_rel = thumb.relative_to(asset_root()).as_posix() if thumb and thumb.is_file() else rel
     inferred = path.stem.split("-", 1)[1].strip() if rel.startswith("自定义/") and "-" in path.stem else ""
     if inferred:
         description = description or inferred
@@ -237,7 +243,7 @@ def _asset_metadata_key(lane, path):
     record = _external_costume_record(path) if str(path).startswith("https://") else None
     if record:
         return f"{lane}:external:{record.get('id', '')}"
-    return f"{lane}:{Path(path).resolve().relative_to(GHIL_ROOT).as_posix()}"
+    return f"{lane}:{Path(path).resolve().relative_to(asset_root()).as_posix()}"
 
 
 def _catalog_ref(url):
@@ -250,7 +256,7 @@ def _catalog_ref(url):
     if str(url).startswith("https://"):
         cached = _remote_cache_path(url, "catalog")
         if cached.is_file():
-            return "/posewear/asset?path=" + quote(cached.relative_to(GHIL_ROOT).as_posix(), safe="")
+            return "/posewear/asset?path=" + quote(cached.relative_to(asset_root()).as_posix(), safe="")
         return "/posewear/asset?path=" + quote(url, safe="")
     return url
 
@@ -260,13 +266,13 @@ def _resolve_asset(raw, allow_plugin=False):
     if raw.startswith("https://"):
         return raw if (_external_costume_record(raw) or _external_scene_record(raw) or _external_light_record(raw)) else None
     candidate = Path(raw)
-    path = candidate.resolve() if candidate.is_absolute() else (GHIL_ROOT / raw).resolve()
-    roots = (GHIL_ROOT, ROOT.resolve()) if allow_plugin else (GHIL_ROOT,)
+    path = candidate.resolve() if candidate.is_absolute() else (asset_root() / raw).resolve()
+    roots = (asset_root(), ROOT.resolve()) if allow_plugin else (asset_root(),)
     return path if any(root in path.parents for root in roots) else None
 
 
 def _metadata(folder):
-    data_dir = POSE_GALLERY_ROOT / "data"
+    data_dir = catalog_root()
     if not data_dir.is_dir():
         return {}
     result = {}
@@ -354,7 +360,7 @@ def _metadata(folder):
 
 def _gallery_items(lane):
     folder_name, custom_name = _GALLERY[lane]
-    folder = GHIL_ROOT / folder_name
+    folder = asset_root() / folder_name
     items = []
     known_metadata = _metadata(folder)
     # Curated galleries use img/ and thumbs/. Match thumbnails by relative path,
@@ -365,7 +371,7 @@ def _gallery_items(lane):
         image_dir = folder
     if image_dir.is_dir():
         labels = known_metadata
-        thumbs = GHIL_ROOT / "thumbs" / folder_name
+        thumbs = asset_root() / "thumbs" / folder_name
         thumb_map = {
             p.relative_to(thumbs).with_suffix("").as_posix().casefold(): p
             for p in thumbs.rglob("*")
@@ -399,12 +405,12 @@ def _gallery_items(lane):
                 for view in sorted(pose_groups.get((details.get("体系"), details.get("姿势编号")), []), key=lambda row: (row.get("角度") != "正面", row.get("角度", ""))):
                     view_path = image_dir / Path(str(view.get("原图", ""))).name
                     if view_path.is_file():
-                        depth_path = GHIL_ROOT / "pose" / "depth" / f"{view_path.stem}.webp"
+                        depth_path = asset_root() / "pose" / "depth" / f"{view_path.stem}.webp"
                         white_thumb = _ensure_thumbnail(view_path)
                         depth_thumb = _ensure_thumbnail(depth_path) if depth_path.is_file() else None
-                        white_url = "/posewear/asset?path=" + quote(view_path.relative_to(GHIL_ROOT).as_posix(), safe="")
-                        thumb_url = "/posewear/asset?path=" + quote(white_thumb.relative_to(GHIL_ROOT).as_posix(), safe="") if white_thumb else white_url
-                        views.append({"angle": view.get("角度", ""), "path": str(view_path.resolve()), "url": white_url, "thumb": thumb_url, "depthUrl": "/posewear/asset?path=" + quote(depth_path.relative_to(GHIL_ROOT).as_posix(), safe="") if depth_path.is_file() else white_url, "depthThumbUrl": "/posewear/asset?path=" + quote(depth_thumb.relative_to(GHIL_ROOT).as_posix(), safe="") if depth_thumb else thumb_url})
+                        white_url = "/posewear/asset?path=" + quote(view_path.relative_to(asset_root()).as_posix(), safe="")
+                        thumb_url = "/posewear/asset?path=" + quote(white_thumb.relative_to(asset_root()).as_posix(), safe="") if white_thumb else white_url
+                        views.append({"angle": view.get("角度", ""), "path": str(view_path.resolve()), "url": white_url, "thumb": thumb_url, "depthUrl": "/posewear/asset?path=" + quote(depth_path.relative_to(asset_root()).as_posix(), safe="") if depth_path.is_file() else white_url, "depthThumbUrl": "/posewear/asset?path=" + quote(depth_thumb.relative_to(asset_root()).as_posix(), safe="") if depth_thumb else thumb_url})
                 if views:
                     path = Path(views[0]["path"])
                     thumb = thumb_map.get(path.relative_to(image_dir).with_suffix("").as_posix().casefold(), thumb)
@@ -461,7 +467,7 @@ def _gallery_items(lane):
                 # Once cached, serve the thumbnail from thumbs/Scene/w300 directly;
                 # otherwise keep the remote URL so the asset route downloads it.
                 thumb_file = _remote_cache_path(thumb_remote, "Scene")
-                thumb_ref = thumb_file.relative_to(GHIL_ROOT).as_posix() if thumb_file.is_file() else thumb_remote
+                thumb_ref = thumb_file.relative_to(asset_root()).as_posix() if thumb_file.is_file() else thumb_remote
                 views.append({
                     "angle": view_labels.get(view_key, view_key), "path": full,
                     "url": "/posewear/asset?path=" + quote(full, safe=""),
@@ -511,7 +517,7 @@ def _gallery_items(lane):
                 # Serve cached lighting thumbnails from thumbs/other/Lighting/w300;
                 # otherwise keep the remote URL so the asset route downloads it once.
                 thumb_file = _remote_cache_path(thumb, "Lighting")
-                thumb_ref = thumb_file.relative_to(GHIL_ROOT).as_posix() if thumb_file.is_file() else thumb
+                thumb_ref = thumb_file.relative_to(asset_root()).as_posix() if thumb_file.is_file() else thumb
                 views.append({
                     "angle": view_labels.get(view_key, view_key), "path": full,
                     "url": "/posewear/asset?path=" + quote(full, safe=""),
@@ -606,7 +612,7 @@ def _gallery_items(lane):
                 item.setdefault("facets", {}).setdefault("一级分类", ["现实"])
 
     # Any new top-level category folder beside img/ also appears automatically.
-    if folder.is_dir() and "自定义" not in folder.relative_to(GHIL_ROOT).parts:
+    if folder.is_dir() and "自定义" not in folder.relative_to(asset_root()).parts:
         for category_dir in folder.iterdir():
             if not category_dir.is_dir() or category_dir.name.casefold() in {"img", "thumbs", "data", "depth", "nsfw", "18+"}:
                 continue
@@ -625,8 +631,8 @@ def _gallery_items(lane):
                     metadata = known_metadata.get(f"shisei-{code}".casefold(), {})
                     row = metadata.get("details", {}) if isinstance(metadata.get("details"), dict) else {}
                     thumb = _ensure_thumbnail(path)
-                    image_url = "/posewear/asset?path=" + quote(path.relative_to(GHIL_ROOT).as_posix(), safe="")
-                    thumb_url = "/posewear/asset?path=" + quote(thumb.relative_to(GHIL_ROOT).as_posix(), safe="") if thumb else image_url
+                    image_url = "/posewear/asset?path=" + quote(path.relative_to(asset_root()).as_posix(), safe="")
+                    thumb_url = "/posewear/asset?path=" + quote(thumb.relative_to(asset_root()).as_posix(), safe="") if thumb else image_url
                     hanfu_views.setdefault(code, {"metadata": metadata, "details": row, "views": []})["views"].append({
                         "angle": angle, "order": order, "path": str(path.resolve()), "url": image_url, "thumb": thumb_url,
                     })
@@ -663,7 +669,7 @@ def _gallery_items(lane):
                     items.append(_asset_entry(path, path.stem, category=category_dir.name, description=inferred, keywords=inferred, facets=facets))
 
     # User-added images live in GHIL/自定义/<category>, nested folders are allowed.
-    custom_root = GHIL_ROOT / "自定义" / custom_name
+    custom_root = asset_root() / "自定义" / custom_name
     if custom_root.is_dir():
         for path in sorted(custom_root.rglob("*")):
             if not path.is_file() or path.suffix.lower() not in EXTS or "thumbs" in path.parts:
@@ -702,7 +708,7 @@ def _gallery_items(lane):
 
 @lru_cache(maxsize=1)
 def _english_terms():
-    path = POSE_GALLERY_ROOT / "data" / "i18n" / "en" / "terms.json"
+    path = catalog_root() / "i18n" / "en" / "terms.json"
     try:
         value = json.loads(path.read_text(encoding="utf-8-sig"))
         return value if isinstance(value, dict) else {}
@@ -765,8 +771,8 @@ async def create_folder(request):
     name = str(payload.get("name", "")).strip() if isinstance(payload, dict) else ""
     if not name or name in {".", ".."} or any(char in name for char in "/\\:"):
         raise web.HTTPBadRequest(text="invalid folder name")
-    folder = (GHIL_ROOT / _GALLERY[lane][0] / name).resolve()
-    root = (GHIL_ROOT / _GALLERY[lane][0]).resolve()
+    folder = (asset_root() / _GALLERY[lane][0] / name).resolve()
+    root = (asset_root() / _GALLERY[lane][0]).resolve()
     if root not in folder.parents:
         raise web.HTTPBadRequest(text="invalid folder name")
     folder.mkdir(parents=True, exist_ok=True)
@@ -790,7 +796,7 @@ async def get_asset_info(request):
     path = _resolve_asset(raw)
     if not path:
         raise web.HTTPNotFound()
-    gallery = GHIL_ROOT / _GALLERY[lane][0]
+    gallery = asset_root() / _GALLERY[lane][0]
     if isinstance(path, str):
         light = _external_light_record(path)
         if light:
@@ -898,7 +904,7 @@ async def get_asset_info(request):
         raise web.HTTPNotFound()
     info = _metadata(gallery).get(path.stem.casefold(), {}) if gallery.is_dir() else {}
     details = info.get("details", {}) if isinstance(info.get("details", {}), dict) else {}
-    relative_path = path.relative_to(GHIL_ROOT).as_posix()
+    relative_path = path.relative_to(asset_root()).as_posix()
     inferred = path.stem.split("-", 1)[1].strip() if "-" in path.stem and (relative_path.startswith("自定义/") or not info) else ""
     width, height = int(details.get("w") or 0), int(details.get("h") or 0)
     try:
@@ -924,12 +930,11 @@ async def get_asset_info(request):
     return web.json_response({"details": details, "category": info.get("category", ""), "description": description, "keywords": keywords, "width": width, "height": height, "path": str(path)})
 
 
-_ASSET_METADATA_PATH = GHIL_ROOT / "posewear_asset_metadata.json"
 
 
 def _read_asset_metadata():
     try:
-        payload = json.loads(_ASSET_METADATA_PATH.read_text(encoding="utf-8"))
+        payload = json.loads(asset_metadata_path().read_text(encoding="utf-8"))
         return payload if isinstance(payload, dict) else {}
     except (OSError, ValueError):
         return {}
@@ -956,8 +961,8 @@ async def update_asset_info(request):
         "description": str(payload.get("description", "")).strip(),
         "keywords": str(payload.get("keywords", "")).strip(),
     }
-    _ASSET_METADATA_PATH.parent.mkdir(parents=True, exist_ok=True)
-    _ASSET_METADATA_PATH.write_text(json.dumps(metadata, ensure_ascii=False, indent=2), encoding="utf-8")
+    asset_metadata_path().parent.mkdir(parents=True, exist_ok=True)
+    asset_metadata_path().write_text(json.dumps(metadata, ensure_ascii=False, indent=2), encoding="utf-8")
     _invalidate_gallery(lane)
     return web.json_response({"ok": True, **metadata[key]})
 
@@ -991,7 +996,7 @@ async def get_asset(request):
         raise web.HTTPFound(path)
     if not path or not path.is_file() or path.suffix.lower() not in EXTS:
         raise web.HTTPNotFound()
-    headers = {"Cache-Control": "public, max-age=2592000"} if "thumbs" in path.relative_to(GHIL_ROOT).parts else {}
+    headers = {"Cache-Control": "public, max-age=2592000"} if "thumbs" in path.relative_to(asset_root()).parts else {}
     return web.FileResponse(path, headers=headers)
 
 
@@ -1083,9 +1088,9 @@ async def upload_asset(request):
         raise web.HTTPBadRequest(text="unknown lane")
     location = request.query.get("location", "custom")
     if location == "gallery-root":
-        custom_root = (GHIL_ROOT / _GALLERY[lane][0]).resolve()
+        custom_root = (asset_root() / _GALLERY[lane][0]).resolve()
     else:
-        custom_root = (GHIL_ROOT / "自定义" / _CUSTOM[lane]).resolve()
+        custom_root = (asset_root() / "自定义" / _CUSTOM[lane]).resolve()
     folder_value = request.query.get("folder", "我的").replace("\\", "/")
     parts = [part for part in folder_value.split("/") if part]
     if not parts or any(part in {".", ".."} or ":" in part for part in parts):
@@ -1132,6 +1137,37 @@ def _warm_gallery_cache():
             _gallery_items_cached(lane)
         except Exception:
             pass
+
+
+@PromptServer.instance.routes.get("/posewear/asset-root")
+async def get_asset_root(request):
+    """Report the current asset library root and its structure."""
+    return web.json_response(asset_root_info())
+
+
+@PromptServer.instance.routes.post("/posewear/asset-root")
+async def update_asset_root(request):
+    """Switch the asset library root. No ComfyUI restart required."""
+    try:
+        body = await request.json()
+    except Exception:
+        return web.json_response({"ok": False, "error": "无效的请求内容。"}, status=400)
+    action = str(body.get("action") or "set").strip().lower()
+    try:
+        if action == "reset":
+            reset_asset_root()
+        else:
+            raw = str(body.get("path") or "").strip()
+            if not raw:
+                return web.json_response({"ok": False, "error": "路径不能为空。"}, status=400)
+            set_asset_root(raw)
+    except ValueError as exc:
+        return web.json_response({"ok": False, "error": str(exc)}, status=400)
+    except OSError as exc:
+        return web.json_response({"ok": False, "error": f"无法保存设置: {exc}"}, status=500)
+    # Root changed: drop every derived cache so the next request rescans.
+    _invalidate_gallery()
+    return web.json_response({"ok": True, **asset_root_info()})
 
 
 def register_routes():

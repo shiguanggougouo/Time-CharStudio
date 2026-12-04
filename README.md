@@ -1,5 +1,7 @@
 # Time CharStudio（Time・角色工坊）
 
+> **授权声明 / License**：本项目采用[专有个人使用许可](LICENSE)——**允许自由安装和使用，用本节点创作的图像可用于商业用途；但未经作者书面许可，不得修改源码 / 前端资源 / 目录数据后重新分发，不得打包进其他节点或插件，也不得以其他名称发布衍生版本。** 唯一官方渠道为 ComfyUI Manager / Registry（`time-image`、`time-charstudio`）及作者 GitHub 仓库。
+
 一个本地优先的 ComfyUI 素材工作台节点：六条素材通道（人物、服装、姿势、发型、场景、其它），支持裁剪编辑、每条通道独立随机、预设收藏、多视角素材浏览，并输出六路图像供后续工作流使用。
 
 节点类型：`TimeCharStudio`  
@@ -16,7 +18,7 @@
 
 ## 安装
 
-**推荐（最省事、无安全提示）：** 在 ComfyUI Manager 中搜索 **Time CharStudio**，点安装并选择正式版本（如 `1.0.0`），不要选 `nightly`。这种方式走 Registry 渠道，属于低风险，任何安全等级下都能直接安装，不会弹出安全提示。
+**推荐（最省事、无安全提示）：** 在 ComfyUI Manager 中搜索 **Time CharStudio**，点安装并选择正式版本（如 `1.1.0`），不要选 `nightly`。这种方式走 Registry 渠道，属于低风险，任何安全等级下都能直接安装，不会弹出安全提示。
 
 也可以用命令行安装（同样无安全提示）：
 
@@ -28,21 +30,30 @@ comfy node install time-charstudio
 
 安装后重启 ComfyUI，前端扩展与素材库接口才会加载。
 
-## 素材目录
+## 素材与工作流目录
 
-角色工坊的图像素材已打包上传至夸克网盘：
+角色工坊的图像素材与配套工作流已打包上传至夸克网盘：
 
-**下载：** https://pan.quark.cn/s/3cb9e5efe7cb
+**下载：** https://pan.quark.cn/s/13d1f0b3d619
 
 下载后解压，把 `Time_models` 文件夹放到 **ComfyUI 的 `models` 目录**下，最终路径为：
 
 ```text
 ComfyUI/models/Time_models/CharStudio/
+├── portrait/ costume/ pose/ hair/ Scene/ other/ thumbs/
+└── _metadata/                  ← 目录索引、中文名称、姿势角度与英文词条
 ```
+
+`_metadata` 随素材包一起提供，分类筛选、汉服角度、多视角描述和英文界面都靠它。
+**不需要另外安装 `ai-pose-gallery-zh` 或任何第三方节点**，从网盘下载的素材包已经是完整的一套。
+
+网盘包里同时附带了配套工作流（`.json`）：把它们放到 **ComfyUI 的 `user/default/workflows` 目录**，重启或刷新页面后即可在工作流列表中打开。
 
 放好后重启 ComfyUI，素材库中即可看到人像、服装、姿势、发型、场景、光线六类参考图。
 
-当前代码默认使用 `H:\Comfyui_win_H3\ComfyUI\models\Time_models\CharStudio`。如果安装在不同机器，请在 `nodes.py` 中修改 `GHIL_ROOT`，然后重启 ComfyUI。
+素材根目录默认跟随 ComfyUI 自己的 `models` 目录（Windows / Linux / macOS 都适用），不用改代码。
+如果放在别的位置，打开工作台，点「重置筛选」右侧的齿轮按钮即可设置，不要手改 `nodes.py`。
+`_metadata` 的来源与授权说明见该目录内的 `资料来源与授权说明.txt`。
 
 缩略图缓存结构：
 
@@ -106,4 +117,4 @@ CharStudio/thumbs/pose/animepose/
 
 ## 致谢与许可
 
-场景、灯光等第三方图库版权归原作者所有，节点中已保留来源与致谢信息。本项目代码采用 MIT 许可证，详见 `LICENSE`。
+场景、灯光等第三方图库版权归原作者所有，节点中已保留来源与致谢信息。本项目代码采用专有个人使用许可，详见 `LICENSE`：允许自由安装使用、创作图像可商用，但未经书面许可不得修改后重新分发或以其他名称发布。
