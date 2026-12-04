@@ -118,7 +118,7 @@ CharStudio/thumbs/pose/animepose/
 <p align="center"><b>人像</b>：正脸参考、造型图库　·　<b>服装</b>：现实 / 卡通 / 二次元 / 汉服</p>
 
 <p align="center">
-  <img src="docs/screenshots/04-library-pose.png" width="48%" alt="姿势素材库">
+  <img src="docs/screenshots/04-library-pose.jpg" width="48%" alt="姿势素材库">
   <img src="docs/screenshots/05-library-hair.jpg" width="48%" alt="发型素材库">
 </p>
 <p align="center"><b>姿势</b>：正面 / 俯视 / 仰视 / 侧面 / 斜侧　·　<b>发型</b>：长发 / 短发 / 二次元等</p>
