@@ -18,17 +18,36 @@
 
 ## 安装
 
-**推荐（最省事、无安全提示）：** 在 ComfyUI Manager 中搜索 **Time CharStudio**，点安装并选择正式版本（如 `1.1.0`），不要选 `nightly`。这种方式走 Registry 渠道，属于低风险，任何安全等级下都能直接安装，不会弹出安全提示。
+提供两种安装方式，任选其一即可。
 
-也可以用命令行安装（同样无安全提示）：
+### 方式一：ComfyUI Manager 安装（推荐）
 
-```
+打开 ComfyUI Manager → **Custom Nodes Manager**，搜索 **Time CharStudio**，点击安装，并在版本下拉框中选择**最新的正式版本号**（当前为 `1.1.0`），**不要选 `nightly`**。
+
+该方式走 Comfy Registry 官方渠道，属于低风险节点，任何安全等级下都能直接安装，不会弹出安全提示。也可以用等效的命令行方式安装：
+
+```bash
 comfy node install time-charstudio
 ```
 
-不推荐用 **Install via Git URL** 安装 `https://github.com/shiguanggougouo/Time-CharStudio`——这种方式在某些安全等级下会弹出安全提示，需要在 Manager 配置里额外开启 `allow_git_url_install`。手动把本目录放到 `ComfyUI/custom_nodes/Time-CharStudio` 也可以。
+### 方式二：Git 安装
 
-安装后重启 ComfyUI，前端扩展与素材库接口才会加载。
+在 ComfyUI Manager 中选择 **Install via Git URL**，填入本仓库地址：
+
+```text
+https://github.com/shiguanggougouo/Time-CharStudio
+```
+
+或直接在 `ComfyUI/custom_nodes/` 目录下手动克隆：
+
+```bash
+cd ComfyUI/custom_nodes
+git clone https://github.com/shiguanggougouo/Time-CharStudio.git
+```
+
+Git 方式拉取的是仓库 `main` 分支的最新代码；部分安全等级下 Manager 会弹出安全提示，需在 Manager 设置中开启 `allow_git_url_install`。
+
+**无论哪种方式，安装后都要重启 ComfyUI**，前端扩展与素材库接口才会加载。
 
 ## 素材与工作流目录
 
@@ -40,11 +59,23 @@ comfy node install time-charstudio
 
 ```text
 ComfyUI/models/Time_models/CharStudio/
-├── portrait/ costume/ pose/ hair/ Scene/ other/ thumbs/
-└── _metadata/                  ← 目录索引、中文名称、姿势角度与英文词条
 ```
 
-`_metadata` 随素材包一起提供，分类筛选、汉服角度、多视角描述和英文界面都靠它。
+`CharStudio/` 下每个文件夹的用途如下，全部保留即可，无需单独配置：
+
+| 文件夹 | 用途 |
+|---|---|
+| `_metadata/` | 素材索引与元数据：中文名称、分类、姿势角度 / 发色、多视角描述、来源授权与英文词条。分类筛选、汉服角度、多视角切换和英文界面都依赖它，**不要删除**。 |
+| `portrait/` | 人像素材（正脸参考、造型图库），对应工作台「人像」通道。 |
+| `costume/` | 服装素材（现实 / 卡通 / 二次元 / 汉服等，汉服按正面 / 斜侧 / 侧面 / 背面分视角），对应「服装」通道。 |
+| `pose/` | 姿势素材（正面 / 俯视 / 仰视 / 侧面 / 斜侧多角度），`depth/` 子目录为配套深度图，对应「姿势」通道。 |
+| `hair/` | 发型素材（长发 / 短发 / 二次元等），对应「发型」通道；远程 CharDB 发型图库也经此通道索引。 |
+| `Scene/` | 场景素材（自然、历史、室内、城市户外等），对应「场景」通道；远程 Shisei 场景图库也经此通道索引。 |
+| `other/` | 其它参考素材，含 `Lighting/`（时段自然光 / 空间自然光 / 人工光源）和 `Props/`（道具），对应「其它」通道。 |
+| `thumbs/` | 缩略图本地缓存，按通道镜像原目录结构（如 `thumbs/costume/Cartoon/`、`thumbs/Scene/`）。首次浏览时自动生成，让素材库秒开；删除后会自动重建，不影响原图。 |
+
+其中 `hair/`、`Scene/` 的本地文件夹同时用于存放你自己的素材；内置发型与场景主要由 `_metadata` 索引的远程图库提供，联网时自动加载。
+
 **不需要另外安装 `ai-pose-gallery-zh` 或任何第三方节点**，从网盘下载的素材包已经是完整的一套。
 
 网盘包里同时附带了配套工作流（`.json`）：把它们放到 **ComfyUI 的 `user/default/workflows` 目录**，重启或刷新页面后即可在工作流列表中打开。
