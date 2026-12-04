@@ -216,14 +216,34 @@ def _gallery_folders(lane):
     return sorted(set(values), key=str.casefold), locations
 
 
+def _custom_keywords(stem):
+    """Split a user-uploaded filename into (Chinese description, English keywords).
+
+    Convention: ``名字-中文_English`` -> ``("中文", "English")``.
+    The part after the first underscore is kept verbatim, so dots such as
+    ``Bust.girl`` survive. Older ``名字-中文`` files keep the same text in both
+    fields for backward compatibility.
+    """
+    if "-" not in stem:
+        return "", ""
+    tail = stem.split("-", 1)[1].strip()
+    if not tail:
+        return "", ""
+    if "_" in tail:
+        chinese, english = tail.split("_", 1)
+        return chinese.strip(), english.strip()
+    return tail, tail
+
+
 def _asset_entry(path, label, thumb=None, category="", description="", facets=None, keywords="", views=None):
     rel = path.relative_to(asset_root()).as_posix()
     thumb = thumb if thumb and thumb.is_file() else _ensure_thumbnail(path)
     thumb_rel = thumb.relative_to(asset_root()).as_posix() if thumb and thumb.is_file() else rel
-    inferred = path.stem.split("-", 1)[1].strip() if rel.startswith("自定义/") and "-" in path.stem else ""
-    if inferred:
-        description = description or inferred
-        keywords = keywords or inferred
+    inferred_zh, inferred_en = _custom_keywords(path.stem) if not description and not keywords else ("", "")
+    if inferred_zh:
+        description = description or inferred_zh
+    if inferred_en:
+        keywords = keywords or inferred_en
     return {
         "name": label or path.stem,
         "category": category,
@@ -668,9 +688,9 @@ def _gallery_items(lane):
                 continue
             for path in category_paths:
                 if path.is_file() and path.suffix.lower() in EXTS:
-                    inferred = path.stem.split("-", 1)[1].strip() if "-" in path.stem and path.stem.casefold() not in known_metadata else ""
+                    inferred_zh, inferred_en = _custom_keywords(path.stem) if path.stem.casefold() not in known_metadata else ("", "")
                     facets = {_PRIMARY[lane]: [category_dir.name], _THIRD[lane]: [category_dir.name]}
-                    items.append(_asset_entry(path, path.stem, category=category_dir.name, description=inferred, keywords=inferred, facets=facets))
+                    items.append(_asset_entry(path, path.stem, category=category_dir.name, description=inferred_zh, keywords=inferred_en, facets=facets))
 
     # User-added images live in GHIL/自定义/<category>, nested folders are allowed.
     custom_root = asset_root() / "自定义" / custom_name
@@ -909,7 +929,7 @@ async def get_asset_info(request):
     info = _metadata(gallery).get(path.stem.casefold(), {}) if gallery.is_dir() else {}
     details = info.get("details", {}) if isinstance(info.get("details", {}), dict) else {}
     relative_path = path.relative_to(asset_root()).as_posix()
-    inferred = path.stem.split("-", 1)[1].strip() if "-" in path.stem and (relative_path.startswith("自定义/") or not info) else ""
+    inferred_zh, inferred_en = _custom_keywords(path.stem) if (relative_path.startswith("自定义/") or not info) else ("", "")
     width, height = int(details.get("w") or 0), int(details.get("h") or 0)
     try:
         if not width or not height:
@@ -919,18 +939,15 @@ async def get_asset_info(request):
         width, height = 0, 0
     details = {key: value for key, value in details.items() if key not in {"sha256", "prompt_sha256"}}
     stored_meta = _read_asset_metadata().get(_asset_metadata_key(lane, path), {})
-    if inferred:
-        if not details.get("中文描述"):
-            details["中文描述"] = inferred
-        if not details.get("英文关键词"):
-            details["英文关键词"] = inferred
+    if inferred_zh and not details.get("中文描述"):
+        details["中文描述"] = inferred_zh
+    if inferred_en and not details.get("英文关键词"):
+        details["英文关键词"] = inferred_en
     details.setdefault("文件名", path.name)
     details.setdefault("文件类型", path.suffix.lstrip(".").upper())
     details.setdefault("文件大小", path.stat().st_size)
-    description = stored_meta.get("description", info.get("description", "") or inferred)
-    keywords = stored_meta.get("keywords", info.get("keywords", ""))
-    if "keywords" not in stored_meta and not keywords and inferred:
-        keywords = inferred
+    description = stored_meta.get("description", info.get("description", "") or inferred_zh)
+    keywords = stored_meta.get("keywords", info.get("keywords", "") or inferred_en)
     return web.json_response({"details": details, "category": info.get("category", ""), "description": description, "keywords": keywords, "width": width, "height": height, "path": str(path)})
 
 
