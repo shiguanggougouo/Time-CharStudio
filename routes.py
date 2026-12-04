@@ -151,13 +151,17 @@ def _gallery_items_cached(lane):
 
 
 def _gallery_folders_cached(lane):
+    # Folder list must notice directories created outside the UI (Explorer /
+    # Finder / network share), so key it by the same filesystem signature as
+    # the item list instead of caching it forever.
+    sig = _gallery_signature_throttled(lane)
     with _GALLERY_CACHE_LOCK:
         cached = _GALLERY_CACHE.get(("folders", lane))
-        if cached:
-            return cached
+        if cached and cached[0] == sig:
+            return cached[1]
     folders = _gallery_folders(lane)
     with _GALLERY_CACHE_LOCK:
-        _GALLERY_CACHE[("folders", lane)] = folders
+        _GALLERY_CACHE[("folders", lane)] = (sig, folders)
     return folders
 
 
