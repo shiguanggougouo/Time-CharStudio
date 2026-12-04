@@ -96,7 +96,7 @@ def reset_asset_root():
 
 def asset_root_info():
     root = asset_root()
-    dirs = ("portrait", "costume", "pose", "hair", "Scene", "other", "thumbs")
+    dirs = ("portrait", "costume", "pose", "hair", "Scene", "other", "thumbs", "_metadata")
     return {
         "path": str(root),
         "default": str(_default_asset_root()),

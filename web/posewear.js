@@ -72,7 +72,7 @@ function showEffectPreview(image, item, lane) {
 const ZH_EN = {
   "Time・角色工坊": "Time CharStudio", "▦ 素材库": "▦ Library", "✧ 创作台": "✧ Studio", "♧ 我的⌄": "♧ My⌄",
   "版权致谢": "Credits",
-  "素材识别路径": "Asset library path", "素材目录需包含 portrait / costume / pose / hair / Scene / other / thumbs 子文件夹，结构与下载的素材包一致。": "The asset folder must contain portrait / costume / pose / hair / Scene / other / thumbs subfolders, matching the downloaded asset pack.", "当前路径": "Current path", "恢复默认路径": "Restore default", "保存并刷新": "Save & refresh", "取消": "Cancel", "默认": "Default", "路径不能为空。": "Path cannot be empty.", "保存失败。": "Could not save.", "已保存，素材库已刷新。": "Saved. Library refreshed.", "恢复默认失败。": "Could not restore default.", "已恢复默认路径。": "Default path restored.", "设置素材识别路径": "Set asset library path",
+  "素材识别路径": "Asset library path", "素材目录需包含 portrait / costume / pose / hair / Scene / other / thumbs / _metadata 子文件夹，结构与下载的素材包一致。": "The asset folder must contain portrait / costume / pose / hair / Scene / other / thumbs / _metadata subfolders, matching the downloaded asset pack.", "当前路径": "Current path", "恢复默认路径": "Restore default", "保存并刷新": "Save & refresh", "取消": "Cancel", "默认": "Default", "路径不能为空。": "Path cannot be empty.", "保存失败。": "Could not save.", "已保存，素材库已刷新。": "Saved. Library refreshed.", "恢复默认失败。": "Could not restore default.", "已恢复默认路径。": "Default path restored.", "设置素材识别路径": "Set asset library path",
   "素材浏览": "Browse assets", "素材选择": "Browse assets", "搜索素材名称或编号…": "Search by name or ID…", "加载更多": "Load more", "＋ 上传图片": "＋ Upload image", "文件夹": "Folder", "＋ 添加素材": "＋ Add assets", "＋ 添加文件夹": "＋ Add folder",
   "参考面板": "Reference board", "单击选中，双击素材手动裁剪": "Click to select; double-click to crop", "♡ 收藏组合": "♡ Save preset",
   "← 工作台": "← Studio", "搜索名称、分类或关键词": "Search names, categories, or keywords", "重置筛选": "Reset filters", "☷ 更多筛选": "☷ More filters", "⚙ 分类筛选": "⚙ Filter settings", "⚙ 筛选设置": "⚙ Filter settings", "白模图": "White model", "深度图": "Depth map",
@@ -922,7 +922,7 @@ let active = "clothing", assets = {}, page = 0, libraryFilters = {}, libraryFace
     }
     const dirNames = {
       portrait: "人像", costume: "服装", pose: "姿势", hair: "发型",
-      Scene: "场景", other: "其它素材", thumbs: "缩略图缓存",
+      Scene: "场景", other: "其它素材", thumbs: "缩略图缓存", _metadata: "数据索引",
     };
     const renderDirs = state => Object.entries(dirNames).map(([key, label]) => {
       const ok = Boolean(state.dirs?.[key]);
@@ -932,7 +932,7 @@ let active = "clothing", assets = {}, page = 0, libraryFilters = {}, libraryFace
     modal.className = "pw-random-overlay";
     modal.innerHTML = `<section class="pw-root-dialog">
       <h2>${localized("素材识别路径")}</h2>
-      <p class="pw-root-hint">${localized("素材目录需包含 portrait / costume / pose / hair / Scene / other / thumbs 子文件夹，结构与下载的素材包一致。")}</p>
+      <p class="pw-root-hint">${localized("素材目录需包含 portrait / costume / pose / hair / Scene / other / thumbs / _metadata 子文件夹，结构与下载的素材包一致。")}</p>
       <label class="pw-root-label">${localized("当前路径")}<input class="pw-root-input" spellcheck="false" value="${escapeHTML(info.path || "")}"></label>
       <div class="pw-root-dirs">${renderDirs(info)}</div>
       <p class="pw-root-status" hidden></p>
