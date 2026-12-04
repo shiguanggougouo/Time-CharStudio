@@ -82,8 +82,6 @@ ComfyUI/models/Time_models/CharStudio/
 
 其中 `hair/`、`Scene/` 的本地文件夹同时用于存放你自己的素材；内置发型与场景主要由 `_metadata` 索引的远程图库提供，联网时自动加载。
 
-**不需要另外安装 `ai-pose-gallery-zh` 或任何第三方节点**，从网盘下载的素材包已经是完整的一套。
-
 网盘包里同时附带了配套工作流（`.json`）：把它们放到 **ComfyUI 的 `user/default/workflows` 目录**，重启或刷新页面后即可在工作流列表中打开。
 
 放好后重启 ComfyUI，素材库中即可看到人像、服装、姿势、发型、场景、光线六类参考图。
