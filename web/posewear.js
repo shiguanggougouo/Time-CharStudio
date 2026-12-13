@@ -501,7 +501,7 @@ let active = "clothing", assets = {}, page = 0, libraryFilters = {}, libraryFace
     if (!text.includes(marker)) return `预览失败：${text}`;
     const raw = text.slice(text.indexOf(marker) + marker.length).replace(/^preview render failed:\s*/, "").replace(/^\|/, "").trim();
     const [key, path, url, installHint] = raw.split("|").map(p => (p || "").trim());
-    const displayPath = path || (key === "smart" ? "~/.transparent-background/ckpt_base.pth" : "ComfyUI/models/background_removal/selfie_segmenter.tflite");
+    const displayPath = path || (key === "smart" ? "Time-CharStudio/models/background_removal/ckpt_base.pth" : "Time-CharStudio/models/background_removal/selfie_segmenter.tflite");
     if (language === "en") {
       const what = key === "smart" ? "Smart cutout (transparent-background)" : "One-click portrait cutout (MediaPipe)";
       return `Preview failed: ${what} is not ready. 1) Install: ${installHint || "see below"}. 2) Download the model from ${url || "the official source"} and place it at: ${displayPath}. Then restart ComfyUI.`;
