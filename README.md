@@ -88,22 +88,22 @@ ComfyUI/models/Time_models/CharStudio/
 
 ## 抠图模型（可选功能）
 
-> 角色工坊节点包本身不含任何模型/权重文件。若不使用抠图（扣除背景）功能，可跳过本节，其余功能不受影响。
+> 若不使用抠图（扣除背景）功能，可跳过本节，其余功能不受影响。
 
-工作台的「扣除背景」提供两种抠像方式，各自需要额外安装依赖库和模型文件：**两者只需装你实际用到的那种**。缺依赖时预览会显示具体安装步骤，不会不明原因地失败。
+工作台的「扣除背景」提供两种抠像方式。**一键人像抠像的模型已随节点包附带，开箱即用；只有智能抠像需要手动下载模型。** 两者都还需要各自安装一个依赖库，按需装你实际用到的那种即可。缺依赖时预览会显示具体安装步骤，不会不明原因地失败。
 
-| 抠像方式 | 依赖库 | 模型文件 | 放置位置 | 大小 |
-|---|---|---|---|---|
-| 一键人像抠像（portrait） | `pip install mediapipe` | `selfie_segmenter.tflite` | `ComfyUI/models/background_removal/selfie_segmenter.tflite` | 约 244 KB |
-| 智能抠像（smart） | `pip install transparent-background` | `ckpt_base.pth` | `C:\Users\<你的用户名>\.transparent-background\ckpt_base.pth`（Linux/macOS 为 `~/.transparent-background/ckpt_base.pth`） | 约 351 MB |
+| 抠像方式 | 依赖库 | 模型文件 | 是否需要手动放模型 |
+|---|---|---|---|
+| 一键人像抠像（portrait） | `pip install mediapipe` | `selfie_segmenter.tflite`（约 244 KB） | **否，已随节点包附带** |
+| 智能抠像（smart） | `pip install transparent-background` | `ckpt_base.pth`（约 351 MB） | 是，见下方说明 |
 
-**一键人像抠像**：安装 mediapipe 后，从 MediaPipe 官方地址下载模型：
+**一键人像抠像**：模型 `selfie_segmenter.tflite` 已放在节点包内的 `models/background_removal/`，不用手动下载。你**只需安装依赖库**：
 
 ```text
-https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/1/selfie_segmenter.tflite
+pip install mediapipe
 ```
 
-下载后重命名为 `selfie_segmenter.tflite`，放到 `ComfyUI/models/background_removal/` 目录下（目录不存在就新建），重启 ComfyUI 即可。
+装完重启 ComfyUI 即可使用。若你之前手动在 `ComfyUI/models/background_removal/` 放过同名模型，节点会优先用包内自带的那个；两者内容完全一致。
 
 **智能抠像**：安装 transparent-background 后，从官方 Releases 页下载 `ckpt_base.pth`：
 
