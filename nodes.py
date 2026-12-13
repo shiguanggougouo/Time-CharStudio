@@ -647,7 +647,12 @@ def _foreground_probability(image, mode):
 
             segmenter = _get_person_segmenter()
             frame = mp.Image(image_format=mp.ImageFormat.SRGB, data=rgb)
-            mask = segmenter.segment(frame).confidence_masks[0].numpy_view()[..., 0]
+            raw_mask = np.asarray(segmenter.segment(frame).confidence_masks[0].numpy_view())
+            # MediaPipe 0.10.x exposes confidence masks as 2-D (H, W), while
+            # 1.x returns 3-D (H, W, 1). Slicing [..., 0] on a 2-D array takes
+            # the first *column* and leaves a vertical strip instead of the
+            # person mask, so only strip the channel axis when it exists.
+            mask = raw_mask[..., 0] if raw_mask.ndim >= 3 else raw_mask
             probability = cv2.resize(mask, (width, height), interpolation=cv2.INTER_LINEAR)
         else:
             remover = _get_inspyrenet()
@@ -661,10 +666,29 @@ def _foreground_probability(image, mode):
         return probability.astype(np.float32)
 
 
-def _apply_brush_strokes(alpha, strokes):
+def _apply_brush_strokes(alpha, strokes, rgb=None):
+    """Apply smart brushes.
+
+    A stroke is a rough hint, not a paint bucket confined to its own pixels: the
+    color under the brush is sampled as a seed, and the whole *connected* region
+    of similar color (e.g. an entire thigh) is set to opaque (protect) or clear
+    (remove). This matches the UI's promise that "the algorithm combines your
+    rough marks with auto-detection". Color distance is measured in Lab space
+    (perceptual, robust to light), connected-component constraints stop the fill
+    from leaking into other body parts that happen to share a color, and the
+    result is feathered so edges stay soft.
+    """
     height, width = alpha.shape
-    edited = alpha.copy()
-    for stroke in strokes if isinstance(strokes, list) else ():
+    edited = alpha.astype(np.float32)
+    if not isinstance(strokes, list) or not strokes:
+        return alpha
+    lab = None
+    if rgb is not None:
+        rgb_arr = np.asarray(rgb, dtype=np.uint8)
+        if rgb_arr.ndim == 3 and rgb_arr.shape[0] == height and rgb_arr.shape[1] == width:
+            lab = cv2.cvtColor(rgb_arr, cv2.COLOR_RGB2LAB).astype(np.float32)
+
+    for stroke in strokes:
         if not isinstance(stroke, dict) or stroke.get("type") not in {"protect", "remove"}:
             continue
         raw_points = stroke.get("points")
@@ -678,10 +702,39 @@ def _apply_brush_strokes(alpha, strokes):
             continue
         radius = max(1, round(max(0.002, min(0.12, float(stroke.get("size", 0.025)))) * width / 2))
         value = 255 if stroke["type"] == "protect" else 0
-        cv2.polylines(edited, [points], False, value, thickness=radius * 2, lineType=cv2.LINE_AA)
+
+        # Seed mask = the painted band itself. We always apply at least here,
+        # even if color sampling is unavailable.
+        seed = np.zeros((height, width), np.uint8)
+        cv2.polylines(seed, [points], False, 255, thickness=radius * 2, lineType=cv2.LINE_AA)
         for x, y in (points[0], points[-1]):
-            cv2.circle(edited, (int(x), int(y)), radius, value, thickness=-1, lineType=cv2.LINE_AA)
-    return edited
+            cv2.circle(seed, (int(x), int(y)), radius, 255, thickness=-1, lineType=cv2.LINE_AA)
+        seed_bool = seed > 0
+
+        region = seed_bool
+        if lab is not None and np.any(seed_bool):
+            # Sample the seed color (median is robust to stray pixels) and find
+            # every pixel close to it that is connected to the brush band.
+            seed_color = np.median(lab[seed_bool], axis=0)
+            dist = np.linalg.norm(lab - seed_color, axis=2)
+            tol = max(6.0, min(40.0, float(stroke.get("colorTolerance", 16.0))))
+            similar = (dist <= tol).astype(np.uint8)
+            # Close tiny gaps so a limb broken by light/shadow stays one region.
+            k = max(3, (min(height, width) // 150) | 1)
+            similar = cv2.morphologyEx(similar, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (k, k)))
+            count, labels = cv2.connectedComponents(similar)
+            seed_labels = np.unique(labels[seed_bool])
+            seed_labels = seed_labels[seed_labels > 0]
+            if len(seed_labels):
+                region = np.isin(labels, seed_labels)
+
+        # Feather the region so the fill has a soft edge rather than a hard cut.
+        soft = region.astype(np.float32)
+        blur_k = max(3, (min(height, width) // 250) | 1)
+        soft = cv2.GaussianBlur(soft, (0, 0), sigmaX=blur_k / 3.0)
+        soft = np.clip(soft, 0.0, 1.0)
+        edited = edited + (np.float32(value) - edited) * soft
+    return np.clip(edited, 0, 255).astype(np.uint8)
 
 
 def _remove_background(image, options):
@@ -712,7 +765,7 @@ def _remove_background(image, options):
     alpha = cv2.GaussianBlur(alpha.astype(np.float32), (0, 0), sigmaX=max(0.45, min(width, height) / 1400))
     alpha = np.clip(alpha * 255.0, 0, 255).astype(np.uint8)
     if mode != "portrait":
-        alpha = _apply_brush_strokes(alpha, options.get("strokes", []))
+        alpha = _apply_brush_strokes(alpha, options.get("strokes", []), rgb)
     result = Image.fromarray(np.dstack((rgb, alpha)), "RGBA")
     if options.get("neutralGray"):
         gray = Image.new("RGBA", result.size, (232, 232, 232, 255))
