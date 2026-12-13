@@ -490,6 +490,23 @@ let active = "clothing", assets = {}, page = 0, libraryFilters = {}, libraryFace
     return text;
   };
   const assetDisplayName = asset => language === "en" && asset?.nameEn ? asset.nameEn : localized(asset?.name);
+
+  // Turn the backend's structured missing-model error into a friendly,
+  // step-by-step guide. Raw English exceptions used to confuse installers.
+  function formatPreviewError(message) {
+    const text = String(message ?? "");
+    const marker = "__PW_MISSING_MODEL__";
+    if (!text.includes(marker)) return `预览失败：${text}`;
+    const raw = text.slice(text.indexOf(marker) + marker.length).replace(/^preview render failed:\s*/, "").replace(/^\|/, "").trim();
+    const [key, path, url, installHint] = raw.split("|").map(p => (p || "").trim());
+    const displayPath = path || (key === "smart" ? "~/.transparent-background/ckpt_base.pth" : "ComfyUI/models/background_removal/selfie_segmenter.tflite");
+    if (language === "en") {
+      const what = key === "smart" ? "Smart cutout (transparent-background)" : "One-click portrait cutout (MediaPipe)";
+      return `Preview failed: ${what} is not ready. 1) Install: ${installHint || "see below"}. 2) Download the model from ${url || "the official source"} and place it at: ${displayPath}. Then restart ComfyUI.`;
+    }
+    const what = key === "smart" ? "智能抠像（transparent-background）" : "一键人像抠像（MediaPipe）";
+    return `预览失败：${what}尚未准备好。请 1) 安装依赖：${installHint || "见下方说明"}；2) 从 ${url || "官方地址"} 下载模型，放到：${displayPath}；然后重启 ComfyUI。`;
+  }
   function primaryFacet(lane) { return ({ person: "分区", clothing: "一级分类", pose: "体系", hairstyle: "一级分类", scene: "文件夹", other: "文件夹" })[lane] || "分类"; }
   function readFavorites() { try { const value = JSON.parse(localStorage.getItem(favoriteStorageKey) || "[]"); return Array.isArray(value) ? value : []; } catch { return []; } }
   function writeFavorites(value) { try { localStorage.setItem(favoriteStorageKey, JSON.stringify(value)); } catch {} }
@@ -1581,7 +1598,7 @@ function openNodeBackgroundDialogLegacy(node, lane, onSave = null) {
         if (requestId !== previewRequest || !modal.isConnected) { URL.revokeObjectURL(url); return; }
         const oldUrl = previewUrl; previewUrl = url; preview.onload = () => { status.hidden = true; if (oldUrl) URL.revokeObjectURL(oldUrl); }; preview.onerror = () => { status.hidden = false; status.textContent = "预览加载失败"; URL.revokeObjectURL(url); };
         preview.src = url;
-      } catch (error) { if (requestId === previewRequest) status.textContent = `预览失败：${error.message}`; }
+      } catch (error) { if (requestId === previewRequest) status.textContent = formatPreviewError(error.message); }
     }, 180);
   };
   compare.onclick = () => { compareOriginal = !compareOriginal; compare.textContent = compareOriginal ? "查看效果" : "查看原图"; renderPreview(); };
@@ -1673,7 +1690,7 @@ function openNodeBackgroundDialog(node, lane, onSave = null) {
         preview.onload = () => { status.hidden = true; paintCanvas(); if (oldUrl) URL.revokeObjectURL(oldUrl); };
         preview.onerror = () => { status.hidden = false; status.textContent = "预览加载失败"; URL.revokeObjectURL(url); };
         preview.src = url;
-      } catch (error) { if (requestId === previewRequest) status.textContent = `预览失败：${error.message}`; }
+      } catch (error) { if (requestId === previewRequest) status.textContent = formatPreviewError(error.message); }
     }, 160);
   };
   compare.onclick = () => { compareOriginal = !compareOriginal; compare.textContent = compareOriginal ? "查看效果" : "查看原图"; syncMode(); renderPreview(); };
@@ -1721,7 +1738,7 @@ function openNodeColorDialog(node, lane, onSave = null) {
         if (requestId !== previewRequest || !modal.isConnected) { URL.revokeObjectURL(url); return; }
         const oldUrl = previewUrl; previewUrl = url; preview.onload = () => { status.hidden = true; if (oldUrl) URL.revokeObjectURL(oldUrl); }; preview.onerror = () => { status.hidden = false; status.textContent = "预览加载失败"; URL.revokeObjectURL(url); };
         preview.src = url;
-      } catch (error) { if (requestId === previewRequest) status.textContent = `预览失败：${error.message}`; }
+      } catch (error) { if (requestId === previewRequest) status.textContent = formatPreviewError(error.message); }
     }, 160);
   };
   compare.onclick = () => { compareOriginal = !compareOriginal; compare.textContent = compareOriginal ? "查看效果" : "查看原图"; renderPreview(); };
