@@ -67,9 +67,9 @@ Git 方式拉取的是仓库 `main` 分支的最新代码；部分安全等级�
 
 **无论哪种方式，安装后都要重启 ComfyUI**，前端扩展与素材库接口才会加载。
 
-### 抠图依赖（仅轻量包需要）
+### 抠图依赖（轻量包会自动处理）
 
-> 方式一的完整节点包已内置全部依赖与模型，**不用看这一节**。只有方式二 / 三（Manager / Git 轻量包）且要使用「扣除背景」功能时才需要。缺依赖时预览会显示中文安装步骤，不会不明原因地失败。
+> 方式一的完整节点包已内置全部依赖与模型，**开箱即用**。方式二 / 三（Manager / Git 轻量包）使用「扣除背景」时，节点会**自动安装依赖、自动下载模型**，一般无需手动操作。
 
 工作台的「扣除背景」提供两种抠像方式：
 
@@ -78,23 +78,29 @@ Git 方式拉取的是仓库 `main` 分支的最新代码；部分安全等级�
 | 一键人像抠像（portrait） | `mediapipe` | `selfie_segmenter.tflite` | 约 244 KB | 节点内 `Time-CharStudio/models/background_removal/` |
 | 智能抠像（smart） | `transparent-background` | `ckpt_base.pth` | 约 351 MB | 节点内 `Time-CharStudio/models/background_removal/` |
 
-补齐步骤（按需装你实际用到的那种）：
+**自动处理怎么工作**（轻量包）：
 
-1. 安装依赖库：
+- **依赖库**：ComfyUI 启动时会在后台检查；第一次用到抠图时，若缺库会用 **ComfyUI 自己的 Python 解释器**自动安装。安装时锁定 torch / torchvision / numpy 的版本，**不会更换你的 CUDA 环境，也不影响其它节点**。
+- **模型**：缺模型时会自动从官方源后台下载到节点内 `models/background_removal/`，下载进度会显示在预览提示里。下载完成后再点一次预览即可。
+- 自动下载/安装失败（例如网络不通）时，预览会给出下面的手动兜底说明，不会不明原因地失败。
+
+**手动兜底**（仅当自动处理失败时）：
+
+1. 安装依赖库（用 ComfyUI 的 Python，例如便携版 `python_embeded\python.exe -m pip install mediapipe`）：
 
 ```text
 pip install mediapipe
 pip install transparent-background
 ```
 
-2. 下载对应模型，**放进节点内的 `models/background_removal/` 目录**（和完整节点包同一个位置，节点会优先读取这里）：
+2. 下载对应模型，**放进节点内的 `models/background_removal/` 目录**：
 
-- 一键人像抠像：`https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/1/selfie_segmenter.tflite`
-- 智能抠像：`https://github.com/plemeri/transparent-background/releases`（下载 `ckpt_base.pth`，约 351 MB，国内网络建议用加速或代理）
+- 一键人像抠像（244 KB）：`https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/1/selfie_segmenter.tflite`
+- 智能抠像（约 351 MB）：`https://github.com/plemeri/transparent-background/releases`（下载 `ckpt_base.pth`；GitHub 仓库 `https://github.com/shiguanggougouo/Time-CharStudio` 的 `models/background_removal/` 目录也有镜像可直接下载）。国内网络建议使用加速或代理。
 
 3. 重启 ComfyUI 即可。
 
-> 说明：节点优先读取节点内 `models/background_removal/` 的模型；老版本若曾把 `ckpt_base.pth` 放在用户目录（`~/.transparent-background/`）也仍然兼容，不必迁移。一键人像抠像的 244KB 小模型已随轻量包附带，无需下载。
+> 说明：节点优先读取节点内 `models/background_removal/` 的模型；老版本若曾把 `ckpt_base.pth` 放在用户目录（`~/.transparent-background/`）也仍然兼容，不必迁移。一键人像抠像的 244KB 小模型已随轻量包附带，通常无需下载。
 
 ## 素材与工作流目录
 
