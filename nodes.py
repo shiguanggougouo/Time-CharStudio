@@ -122,6 +122,30 @@ def asset_metadata_path():
 
 SELFIE_SEGMENTER_PATH = ROOT.parent.parent / "models" / "background_removal" / "selfie_segmenter.tflite"
 INSPYRENET_CHECKPOINT = Path.home() / ".transparent-background" / "ckpt_base.pth"
+
+# Missing-model errors carry a stable marker the front end recognises, so the
+# preview can show a step-by-step guide instead of a raw English exception.
+# Format: __PW_MISSING_MODEL__|<key>|<path>|<url>|<install_hint>
+# <key> is "portrait" or "smart"; posewear.js parses these fields into a guide.
+_MODEL_ERROR_MARKER = "__PW_MISSING_MODEL__"
+MODEL_DOWNLOADS = {
+    "portrait": {
+        "url": "https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/1/selfie_segmenter.tflite",
+        "install_hint": "pip install mediapipe",
+    },
+    "smart": {
+        "url": "https://github.com/plemeri/transparent-background/releases",
+        "install_hint": "pip install transparent-background",
+    },
+}
+
+
+def _missing_model_error(key, path):
+    """Raise a FileNotFoundError whose message is parseable by the front end."""
+    info = MODEL_DOWNLOADS[key]
+    return FileNotFoundError(
+        f"{_MODEL_ERROR_MARKER}|{key}|{path}|{info['url']}|{info['install_hint']}"
+    )
 _BACKGROUND_MASK_CACHE = OrderedDict()
 _BACKGROUND_MASK_LOCK = threading.RLock()
 
@@ -420,21 +444,27 @@ def _open_asset_image(path):
 
 @lru_cache(maxsize=1)
 def _get_inspyrenet():
-    from transparent_background import Remover
+    try:
+        from transparent_background import Remover
+    except ImportError:
+        raise _missing_model_error("smart", INSPYRENET_CHECKPOINT)
 
     if not INSPYRENET_CHECKPOINT.is_file():
-        raise FileNotFoundError(f"InSPyReNet model is missing: {INSPYRENET_CHECKPOINT}")
+        raise _missing_model_error("smart", INSPYRENET_CHECKPOINT)
     device = "cuda:0" if torch.cuda.is_available() else "cpu"
     return Remover(mode="base", jit=False, device=device, ckpt=str(INSPYRENET_CHECKPOINT))
 
 
 @lru_cache(maxsize=1)
 def _get_person_segmenter():
-    from mediapipe.tasks import python as mp_python
-    from mediapipe.tasks.python import vision
+    try:
+        from mediapipe.tasks import python as mp_python
+        from mediapipe.tasks.python import vision
+    except ImportError:
+        raise _missing_model_error("portrait", SELFIE_SEGMENTER_PATH)
 
     if not SELFIE_SEGMENTER_PATH.is_file():
-        raise FileNotFoundError(f"MediaPipe person model is missing: {SELFIE_SEGMENTER_PATH}")
+        raise _missing_model_error("portrait", SELFIE_SEGMENTER_PATH)
     options = vision.ImageSegmenterOptions(
         base_options=mp_python.BaseOptions(model_asset_path=str(SELFIE_SEGMENTER_PATH)),
         output_category_mask=False,
@@ -453,7 +483,10 @@ def _foreground_probability(image, mode):
             _BACKGROUND_MASK_CACHE.move_to_end(key)
             return cached.astype(np.float32)
         if mode == "portrait":
-            import mediapipe as mp
+            try:
+                import mediapipe as mp
+            except ImportError:
+                raise _missing_model_error("portrait", SELFIE_SEGMENTER_PATH)
 
             segmenter = _get_person_segmenter()
             frame = mp.Image(image_format=mp.ImageFormat.SRGB, data=rgb)
