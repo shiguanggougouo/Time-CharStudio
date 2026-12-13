@@ -186,6 +186,11 @@ def _install_libraries_job(mode):
         _set("libraries", mode, status="ok", detail="installed")
     else:
         _set("libraries", mode, status="failed", detail=detail)
+        # Release the token so a later preview click can retry (e.g. after the
+        # network recovers). Previously the token stayed in _started forever,
+        # meaning a failed install could only be retried by restarting ComfyUI.
+        with _state_lock:
+            _started.discard("lib:" + mode)
 
 
 def ensure_libraries(mode):
@@ -254,6 +259,11 @@ def _download_model_job(key):
             except OSError:
                 pass
     _set("models", key, status="failed", detail=last)
+    # Release the token so a later preview click can retry (e.g. network recovered
+    # or the user placed the model file manually). Without this a single failure
+    # could only be retried by restarting ComfyUI.
+    with _state_lock:
+        _started.discard("model:" + key)
 
 
 def ensure_model(key):

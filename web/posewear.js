@@ -14,6 +14,18 @@ const CATS = [
 ];
 let galleryCache = null;
 const escapeHTML = value => String(value ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+// A full-frame rect ([0,0,1,1]) is "no crop" — it is the default selection the
+// crop editor starts with, not a real user crop. Treating it as an active crop
+// made every freshly added item (e.g. person) show a crop box on every open.
+function isEffectiveCrop(item) {
+  if (!item || item.cropEnabled === false) return false;
+  const r = item.rect;
+  if (!Array.isArray(r) || r.length !== 4) return false;
+  const [x, y, w, h] = r.map(Number);
+  if (![x, y, w, h].every(Number.isFinite)) return false;
+  if (x <= 0.001 && y <= 0.001 && w >= 0.999 && h >= 0.999) return false;
+  return true;
+}
 function itemPreviewUrl(item, lane) {
   if (lane === "pose" && item?.depth) {
     const selectedView = item.views?.find(view => view.path === item.path);
@@ -21,7 +33,7 @@ function itemPreviewUrl(item, lane) {
     const stem = String(item.path || "").split(/[\\/]/).pop().replace(/\.[^.]+$/, "");
     return `/posewear/asset?path=${encodeURIComponent(`pose/depth/${stem}.webp`)}`;
   }
-  if (item?.cropEnabled === false) return item?.imageUrl || item?.url || "";
+  if (!isEffectiveCrop(item)) return item?.imageUrl || item?.url || "";
   // Prefer the small thumbnail for on-screen cards; imageUrl is the full-size
   // source used by the node/editor, not by the gallery previews.
   return item?.previewUrl || item?.url || item?.imageUrl || "";
@@ -206,12 +218,14 @@ function makeDialog(node, target = null) {
       const updatesBody = $(".pw-updates-popover .pw-updates-body");
       if (updatesBody) {
         const html = language === "zh"
-          ? `<section class="pw-update-entry"><h4>Time・角色工坊 v1.2 更新</h4><p>· 抠图开箱即用：完整包已内置依赖库与全部模型，解压拷进 custom_nodes 就能用，不用敲命令、不用手动下载\n· 一键人像抠像模型随节点附带；智能抠像的库与大模型也在完整包里一次备齐\n· 跨 Python 版本兼容：优先用随包库，加载失败自动回退到你已装的库，Windows 常见 Python 版本都支持\n· 缺依赖时弹出中文分步指引，明确告诉你装什么、放哪、怎么重启，不再甩英文报错</p></section>`
+          ? `<section class="pw-update-entry"><h4>Time・角色工坊 v1.2.1 更新</h4><p>· 修复"每次生成随机"：人像、姿势分类筛选后也能正常随机，不再卡住不变\n· 运行结果实时同步：节点预览、工作台、创作台三处显示一致，换素材后不再显示旧图\n· 裁剪框记忆修正：调好的裁剪框换素材不再被旧预设覆盖；勾选"应用到之后"才保留框，没勾选就回到原图范围\n· 随机换素材后，保存的裁剪框现在真正生效；裁剪设置弹窗底部选项对齐更整齐\n· 轻量包自动装库 / 下载模型失败后可自动重试，不用重启 ComfyUI\n· 人像打开时不再莫名出现裁剪框（全图范围视为未裁剪）</p></section>`
             + `<div class="pw-updates-history-label">历史版本</div>`
+            + `<section class="pw-update-entry"><h4>Time・角色工坊 v1.2 更新</h4><p>· 抠图开箱即用：完整包已内置依赖库与全部模型，解压拷进 custom_nodes 就能用，不用敲命令、不用手动下载\n· 一键人像抠像模型随节点附带；智能抠像的库与大模型也在完整包里一次备齐\n· 跨 Python 版本兼容：优先用随包库，加载失败自动回退到你已装的库，Windows 常见 Python 版本都支持\n· 轻量包运行时自动安装依赖、自动下载模型，并锁定核心库版本不伤你的 CUDA 环境\n· 缺依赖时弹出中文分步指引，明确告诉你装什么、放哪、怎么重启，不再甩英文报错</p></section>`
             + `<section class="pw-update-entry"><h4>Time・角色工坊 v1.1 更新</h4><p>· 素材路径支持手动指定：换盘、跨平台、改存放位置，工作台里点一下就能切换，不用改代码\n· 随机逻辑全面修正：分类筛选真正生效，随机搭配、逐条随机、重置筛选都按你选的分类走\n· 白模姿态素材已剔除 NSFW 内容，可放心使用\n· 裁剪体验优化：默认干净打开，裁剪框与启用状态随预设记忆，开关状态一眼可辨</p></section>`
             + `<section class="pw-update-entry"><h4>Time・角色工坊 v1.0 正式发布</h4><p>· 六轨参考一站备齐：人像 / 服装 / 姿势 / 发型 / 场景 / 光线\n· 缩略图本地缓存，素材库秒开；双击裁剪、多视角切换随手就来\n· 随机搭配 + 收藏组合，灵感不等待；六路图像输出直接接入工作流\n· 中英双语、明暗主题、素材来源透明可查，用得顺手也用得放心</p></section>`
-          : `<section class="pw-update-entry"><h4>Time CharStudio v1.2 update</h4><p>· Cutout works out of the box: the full bundle packs all libraries and models - unzip into custom_nodes and go, no commands or manual downloads\n· The portrait model ships with the node; smart-cutout's library and large checkpoint are bundled in the full package too\n· Cross-Python compatibility: bundled libraries load first and fall back to your installed copies if needed - works across common Windows Python versions\n· Missing dependencies now show a clear step-by-step guide: what to install, where to put it, and when to restart - no more cryptic errors</p></section>`
+          : `<section class="pw-update-entry"><h4>Time CharStudio v1.2.1 update</h4><p>· Randomize fixed: portrait and pose now shuffle correctly even with category filters applied\n· Run results stay in sync: node preview, Studio and creation board all show the same asset - no more stale images after a swap\n· Crop memory corrected: your tuned crop box is no longer clobbered by an old preset; "apply to later" keeps the box, leaving it unchecked returns to the full image\n· Saved crop presets now really apply after a random swap; the crop dialog footer is neatly aligned\n· Auto-install / auto-download can retry after a failure - no ComfyUI restart needed\n· Portraits no longer open with a stray crop box (a full-image rect counts as no crop)</p></section>`
             + `<div class="pw-updates-history-label">History</div>`
+            + `<section class="pw-update-entry"><h4>Time CharStudio v1.2 update</h4><p>· Cutout works out of the box: the full bundle packs all libraries and models - unzip into custom_nodes and go, no commands or manual downloads\n· The portrait model ships with the node; smart-cutout's library and large checkpoint are bundled in the full package too\n· Cross-Python compatibility: bundled libraries load first and fall back to your installed copies if needed - works across common Windows Python versions\n· Lightweight packages auto-install dependencies and auto-download models at runtime, pinning core libs so your CUDA setup stays intact\n· Missing dependencies now show a clear step-by-step guide: what to install, where to put it, and when to restart - no more cryptic errors</p></section>`
             + `<section class="pw-update-entry"><h4>Time CharStudio v1.1 update</h4><p>· Set the asset root by hand: switch drives, platforms or folders right in the studio - no code edits needed\n· Randomizer fixed: category filters now really apply, from random combos to per-lane shuffle and reset\n· NSFW images removed from white-model pose assets, safe to use with confidence\n· Cropping refined: opens clean by default, remembers your crop box and enabled state with each preset</p></section>`
             + `<section class="pw-update-entry"><h4>Time CharStudio v1.0 is here!</h4><p>· Six asset lanes in one place: portrait, costume, pose, hair, scene and lighting\n· Locally cached thumbnails keep the library instant, with crop editing and multi-view browsing one click away\n· Random combos and saved presets spark ideas fast; six image outputs plug straight into your workflow\n· Bilingual UI, light and dark themes, and clear source credits - create with confidence</p></section>`;
         if (updatesBody.innerHTML !== html) updatesBody.innerHTML = html;
@@ -231,7 +245,7 @@ function makeDialog(node, target = null) {
     if (isClosing) return;
     isClosing = true;
     try { persist(); } catch (error) { console.warn("Time CharStudio close sync failed", error); }
-    finally { localeObserver.disconnect(); localeObserving = false; if (liveSyncTimer) clearInterval(liveSyncTimer); root.remove(); }
+    finally { localeObserver.disconnect(); localeObserving = false; if (liveSyncTimer) clearInterval(liveSyncTimer); if (node.__timeClothRefreshDialog) node.__timeClothRefreshDialog = null; root.remove(); }
   };
   $(".pw-language").onclick = () => {
     language = language === "zh" ? "en" : "zh";
@@ -291,7 +305,7 @@ let active = "clothing", assets = {}, page = 0, libraryFilters = {}, libraryFace
   function renderCards() {
     cards.innerHTML = CATS.filter(([id]) => slots[id]).map(([id, label]) => {
       const item = slots[id];
-      return `<article class="pw-card ${focusedLane === id ? "selected" : ""}" data-card="${id}"><div class="pw-card-image"><img loading="lazy" class="${item.mirror ? "pw-mirrored" : ""}" src="${itemPreviewUrl(item, id)}" alt="${label}"><button type="button" class="pw-card-delete" data-remove="${id}" title="删除${label}素材">×</button></div><b>${label}</b><small class="pw-resolution" data-resolution="${id}"></small><div class="pw-card-tools"><button type="button" data-replace="${id}" title="替换：重新选择素材">↻</button><button type="button" data-mirror="${id}" class="${item.mirror ? "active" : ""}" title="镜像：水平翻转图像">⇄</button>${id === "pose" ? `<button type="button" data-pose-mode class="${item.depth ? "active" : ""}" title="${item.depth ? "深度图：单击切回白模图" : "白模图：单击切到深度图"}">${item.depth ? "◒" : "◐"}</button>` : ""}<button type="button" data-crop-toggle="${id}" class="${Array.isArray(item.rect) && item.rect.length === 4 && item.cropEnabled !== false ? "active" : ""}" title="裁剪：打开裁剪设置">✂</button><button type="button" data-background="${id}" class="${item.effects?.removeBackground?.enabled ? "active" : ""}" title="扣除背景：设置方式、强度或浅灰底">▧</button><button type="button" data-color="${id}" class="${item.effects?.color?.enabled ? "active" : ""}" title="调色：自然饱和度、亮度、对比度、曝光">◐</button></div></article>`;
+      return `<article class="pw-card ${focusedLane === id ? "selected" : ""}" data-card="${id}"><div class="pw-card-image"><img loading="lazy" class="${item.mirror ? "pw-mirrored" : ""}" src="${itemPreviewUrl(item, id)}" alt="${label}"><button type="button" class="pw-card-delete" data-remove="${id}" title="删除${label}素材">×</button></div><b>${label}</b><small class="pw-resolution" data-resolution="${id}"></small><div class="pw-card-tools"><button type="button" data-replace="${id}" title="替换：重新选择素材">↻</button><button type="button" data-mirror="${id}" class="${item.mirror ? "active" : ""}" title="镜像：水平翻转图像">⇄</button>${id === "pose" ? `<button type="button" data-pose-mode class="${item.depth ? "active" : ""}" title="${item.depth ? "深度图：单击切回白模图" : "白模图：单击切到深度图"}">${item.depth ? "◒" : "◐"}</button>` : ""}<button type="button" data-crop-toggle="${id}" class="${isEffectiveCrop(item) ? "active" : ""}" title="裁剪：打开裁剪设置">✂</button><button type="button" data-background="${id}" class="${item.effects?.removeBackground?.enabled ? "active" : ""}" title="扣除背景：设置方式、强度或浅灰底">▧</button><button type="button" data-color="${id}" class="${item.effects?.color?.enabled ? "active" : ""}" title="调色：自然饱和度、亮度、对比度、曝光">◐</button></div></article>`;
     }).join("") || "<p class='pw-empty'>从左侧选择参考素材</p>";
     cards.querySelectorAll(".pw-card img").forEach(img => img.addEventListener("load", () => {
       const id = img.closest("[data-card]").dataset.card, item = slots[id];
@@ -333,11 +347,21 @@ let active = "clothing", assets = {}, page = 0, libraryFilters = {}, libraryFace
     const item = { ...asset, basePath: asset.path, x: 50, y: 50, zoom: 100, cropEnabled: asset.cropEnabled === true };
     const selectedView = item.views?.find(view => view.path === item.currentView) || item.views?.[0];
     if (selectedView) { item.path = selectedView.path; item.url = selectedView.thumb; item.imageUrl = selectedView.url; item.depth = !!slots.pose?.depth; }
+    // "应用到之后选择的X" preset semantics:
+    // - preset exists (box was ticked at confirm time) -> later assets in this lane inherit that crop box
+    // - no preset (box unticked)                       -> later assets start from the full original frame
+    // Unticking the box in the crop editor deletes the preset, so a stale box can be cleared for good.
     const preset = readCropPreset(cropPresets[lane]);
     if (preset) {
       item.rect = [...preset.rect];
       item.cropEnabled = preset.cropEnabled;
       item.previewUrl = cropPreviewUrl(item);
+    } else {
+      delete item.rect;
+      delete item.previewUrl;
+      delete item.cropWidth;
+      delete item.cropHeight;
+      item.cropEnabled = false;
     }
     return item;
   }
@@ -359,7 +383,7 @@ let active = "clothing", assets = {}, page = 0, libraryFilters = {}, libraryFace
   }
   function openCropEditor(item, onConfirm, lane = active) {
     const overlay = document.createElement("div"); overlay.className = "pw-crop-editor";
-    overlay.innerHTML = `<section class="pw-crop-dialog"><header><b>裁剪设置</b><span class="pw-crop-dims"></span><button class="pw-crop-close">×</button></header><div class="pw-crop-body"><nav class="pw-ratios"><button class="pw-restore" type="button">恢复原图</button>${["自由", "1:1", "2:3", "3:2", "3:4", "4:3", "9:16", "16:9", "21:9", "1:2", "2:1"].map((r, i) => `<button data-ratio="${r}" class="${i === 0 ? "active" : ""}">${r}</button>`).join("")}</nav><div class="pw-crop-stage"><div class="pw-crop-surface"><img draggable="false"></div></div></div><footer><label class="pw-crop-apply"><input type="checkbox"><span>应用到之后选择的${CATS.find(c => c[0] === lane)?.[1] || "同类"}</span></label><label class="pw-effect-enable"><input type="checkbox" ${Array.isArray(item.rect) && item.rect.length === 4 && item.cropEnabled !== false ? "checked" : ""}><span>启用裁剪效果</span></label><span class="pw-crop-help">拖动选区移动，拖边或角点调整</span><button class="pw-crop-confirm">确认</button></footer></section>`;
+    overlay.innerHTML = `<section class="pw-crop-dialog"><header><b>裁剪设置</b><span class="pw-crop-dims"></span><button class="pw-crop-close">×</button></header><div class="pw-crop-body"><nav class="pw-ratios"><button class="pw-restore" type="button">恢复原图</button>${["自由", "1:1", "2:3", "3:2", "3:4", "4:3", "9:16", "16:9", "21:9", "1:2", "2:1"].map((r, i) => `<button data-ratio="${r}" class="${i === 0 ? "active" : ""}">${r}</button>`).join("")}</nav><div class="pw-crop-stage"><div class="pw-crop-surface"><img draggable="false"></div></div></div><footer><label class="pw-crop-apply"><input type="checkbox" ${readCropPreset(cropPresets[lane]) ? "checked" : ""}><span>应用到之后选择的${CATS.find(c => c[0] === lane)?.[1] || "同类"}</span></label><label class="pw-effect-enable"><input type="checkbox" ${isEffectiveCrop(item) ? "checked" : ""}><span>启用裁剪效果</span></label><span class="pw-crop-help">拖动选区移动，拖边或角点调整</span><button class="pw-crop-confirm">确认</button></footer></section>`;
     root.append(overlay);
     const img = overlay.querySelector("img"), surface = overlay.querySelector(".pw-crop-surface"), selection = document.createElement("div");
     selection.className = "pw-crop-selection";
@@ -433,9 +457,10 @@ let active = "clothing", assets = {}, page = 0, libraryFilters = {}, libraryFace
         item.previewUrl = cropPreviewUrl(item);
         const applyPreset = !!overlay.querySelector(".pw-crop-apply input").checked;
         item.cropEnabled = !!overlay.querySelector(".pw-effect-enable input").checked;
-        // Only record the preset when explicitly asked to; an unticked box leaves
-        // any existing preset untouched instead of silently deleting it.
+        // Reflect the checkbox honestly: ticking saves the preset, unticking
+        // removes it, so a stale preset can no longer keep overriding the crop.
         if (applyPreset) cropPresets[lane] = { rect: [...item.rect], cropEnabled: item.cropEnabled };
+        else delete cropPresets[lane];
         onConfirm?.();
       }
       if (confirm && !rect) item.cropEnabled = false;
@@ -1412,6 +1437,15 @@ let active = "clothing", assets = {}, page = 0, libraryFilters = {}, libraryFace
     if (!root.isConnected) { clearInterval(liveSyncTimer); return; }
     if (!library.hidden || (!workbench.hidden && my.hidden)) void refreshLane(active);
   }, 15000);
+  // Called after a queued run re-picks "random on each run" assets, so the
+  // already-open Studio board reflects the same assets the node rendered.
+  node.__timeClothRefreshDialog = () => {
+    let latest = {};
+    try { latest = JSON.parse(widget("selection_json")?.value || "{}"); } catch {}
+    for (const [id] of CATS) if (latest[id]) slots[id] = { ...latest[id] };
+    if (!workbench.hidden) { renderCards(); }
+    else if (!library.hidden) renderLibrary();
+  };
   renderCards();
   if (target?.lane) {
     active = target.lane; focusPath = target.path || ""; workbench.hidden = true; my.hidden = true; library.hidden = false;
@@ -1448,8 +1482,8 @@ function renderNodePreview(node, actual = null) {
     const checkbox = card.querySelector("input[type=checkbox]"), randomWidget = node.widgets?.find(w => w.name === `random_${lane}`);
     checkbox.checked = !!randomWidget?.value;
     const outputParams = output?.path ? new URLSearchParams({ path: output.path }) : null;
-    const useCrop = !!output?.rect && saved.cropEnabled !== false;
-    if (outputParams && useCrop) outputParams.set("rect", output.rect.join(","));
+    const useCrop = isEffectiveCrop({ rect: output?.rect || saved.rect, cropEnabled: saved.cropEnabled });
+    if (outputParams && useCrop) outputParams.set("rect", (output?.rect || saved.rect).join(","));
     const src = outputParams ? `${useCrop ? "/posewear/crop-preview" : "/posewear/asset"}?${outputParams}` : itemPreviewUrl(saved, lane);
     const img = card.querySelector("img"), empty = card.querySelector(".tc-preview-empty"), dims = card.querySelector(".tc-preview-dimensions");
     if (src) {
@@ -1465,7 +1499,8 @@ function renderNodePreview(node, actual = null) {
         const oldUrl = effectPreviewUrls.get(img); if (oldUrl) { URL.revokeObjectURL(oldUrl); effectPreviewUrls.delete(img); }
         img.src = src;
       }
-      const w = output?.width || (saved.cropEnabled !== false ? saved.cropWidth : 0), h = output?.height || (saved.cropEnabled !== false ? saved.cropHeight : 0);
+      const cropOn = isEffectiveCrop({ rect: output?.rect || saved.rect, cropEnabled: saved.cropEnabled });
+      const w = output?.width || (cropOn ? saved.cropWidth : 0), h = output?.height || (cropOn ? saved.cropHeight : 0);
       if (w && h) dims.textContent = `${w} × ${h}`;
       else showSourceDimensions(card, lane, { ...saved, path: output?.path || saved.path, rect: output?.rect || saved.rect, mirror: output?.mirror ?? saved.mirror });
     } else { img.removeAttribute("src"); img.hidden = true; empty.hidden = false; dims.textContent = "—"; }
@@ -1572,6 +1607,49 @@ function persistNodeSelection(node, selected) {
   widget.value = JSON.stringify(selected); widget.callback?.(widget.value);
   try { const key = `time-cloth-node-${node.id}`, state = JSON.parse(localStorage.getItem(key) || "{}"); state.selection_json = widget.value; localStorage.setItem(key, JSON.stringify(state)); } catch {}
   node.graph?.change(); node.setDirtyCanvas(true, true); renderNodePreview(node);
+}
+
+// After a queued run, the backend may have re-picked assets for lanes with
+// "random on each run" enabled. Those picks only reached the node preview via
+// the ui payload; the selection_json widget / localStorage / open workbench
+// still held the pre-run asset, so the Studio looked stale. Write the backend's
+// actual picks back into the selection so every view shows the same asset.
+function syncRunSelectionToWidget(node, actual) {
+  if (!Array.isArray(actual) || !actual.length) return;
+  const widget = node.widgets?.find(w => w.name === "selection_json");
+  if (!widget) return;
+  let selected = {};
+  try { selected = JSON.parse(widget.value || "{}"); } catch {}
+  let changed = false;
+  for (const out of actual) {
+    const lane = out?.lane;
+    if (!lane || !node.widgets?.find(w => w.name === `random_${lane}`)?.value) continue;
+    // selectedPath is the raw picked slot path (before pose depth conversion).
+    const picked = out.selectedPath || out.path;
+    if (!picked) continue;
+    const prev = selected[lane] || {};
+    if (prev.path !== picked) {
+      prev.path = picked;
+      // The workbench card renders from imageUrl/url (see itemPreviewUrl), not
+      // from path. Refresh those to the newly picked asset or the board keeps
+      // showing the OLD image even though the node preview already updated.
+      const remote = /^https?:\/\//i.test(picked);
+      const viewUrl = remote ? picked : `/posewear/asset?path=${encodeURIComponent(picked)}`;
+      prev.url = viewUrl;
+      prev.imageUrl = viewUrl;
+      changed = true;
+    }
+    // A fresh pick has no crop rect unless a crop preset applies; mirror/effects
+    // are per-asset and should not leak onto the newly picked asset.
+    if (!Array.isArray(out.rect)) { if (prev.rect) { delete prev.rect; changed = true; } if (prev.cropEnabled !== undefined) { delete prev.cropEnabled; changed = true; } }
+    selected[lane] = prev;
+  }
+  if (!changed) return;
+  widget.value = JSON.stringify(selected); widget.callback?.(widget.value);
+  try { const key = `time-cloth-node-${node.id}`, state = JSON.parse(localStorage.getItem(key) || "{}"); state.selection_json = widget.value; localStorage.setItem(key, JSON.stringify(state)); } catch {}
+  node.setDirtyCanvas(true, true);
+  // Refresh an open workbench so its Studio cards match the node.
+  if (node.__timeClothRefreshDialog) { try { node.__timeClothRefreshDialog(); } catch {} }
 }
 
 function openNodeBackgroundDialogLegacy(node, lane, onSave = null) {
@@ -1951,7 +2029,14 @@ app.registerExtension({
     dom.computeSize = width => [width, Math.max(200, panel.scrollHeight + 8)];
     renderNodePreview(node);
     const executed = node.onExecuted;
-    node.onExecuted = function (message) { executed?.apply(this, arguments); renderNodePreview(node, message?.timecharstudio_selection || []); };
+    node.onExecuted = function (message) {
+      executed?.apply(this, arguments);
+      const actual = message?.timecharstudio_selection || [];
+      // Write the backend's per-run picks back so the Studio/board and saved
+      // workflow stay in sync with what the node actually rendered this run.
+      syncRunSelectionToWidget(node, actual);
+      renderNodePreview(node, actual);
+    };
     const configured = node.onConfigure;
     node.onConfigure = function () {
       configured?.apply(this, arguments);

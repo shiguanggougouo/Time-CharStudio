@@ -38,7 +38,7 @@ B 站保姆级视频教程（UP 主：Time-AI），涵盖角色工坊的安装�
 
 ### 方式二：ComfyUI Manager 安装（轻量包）
 
-打开 ComfyUI Manager → **Custom Nodes Manager**，搜索 **Time CharStudio**，点击安装，并在版本下拉框中选择**最新的正式版本号**（当前为 `1.2.0`），**不要选 `nightly`**。
+打开 ComfyUI Manager → **Custom Nodes Manager**，搜索 **Time CharStudio**，点击安装，并在版本下拉框中选择**最新的正式版本号**（当前为 `1.2.1`），**不要选 `nightly`**。
 
 该方式走 Comfy Registry 官方渠道，属于低风险节点，任何安全等级下都能直接安装，不会弹出安全提示。也可以用等效的命令行方式安装：
 

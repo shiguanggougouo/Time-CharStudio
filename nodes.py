@@ -779,7 +779,18 @@ def _lane_records(lane):
     pose_angles = {}
     excluded_ids = set()
     metadata_dir = catalog_root()
-    for metadata_file in (metadata_dir.glob("*.json") if metadata_dir.is_dir() else ()):
+    # Localized (-zh) catalogs carry the Chinese facet keys the random filters
+    # match against (发长 / 分类 / 角度 / 分区 / 体系). Translated copies of the
+    # same file (portrait.json, pose.json, ...) use different keys and would
+    # otherwise overwrite those values with "未分类"/"" depending on glob order,
+    # silently emptying the random candidate pool for e.g. person and pose.
+    # Read non-localized files first and -zh catalogs last so Chinese values
+    # always win, mirroring the assets API which only reads the -zh files.
+    metadata_files = sorted(
+        (metadata_dir.glob("*.json") if metadata_dir.is_dir() else ()),
+        key=lambda p: (1 if "-zh" in p.stem else 0, p.name),
+    )
+    for metadata_file in metadata_files:
         try:
             data = json.loads(metadata_file.read_text(encoding="utf-8-sig"))
             for row in data if isinstance(data, list) else ():
@@ -954,7 +965,19 @@ class PoseWearStudio:
                     item["path"] = record_path(random.choice(candidates))
                     item.pop("rect", None)
                     if isinstance(presets, dict) and lane in presets:
-                        item["rect"] = presets[lane]
+                        # The Studio's "apply to later" preset is saved as an object
+                        # {"rect": [...], "cropEnabled": bool}; older workflows saved
+                        # a bare [x, y, w, h] array. Normalize both to the array that
+                        # _load_image() expects, otherwise the crop silently no-ops.
+                        _preset = presets[lane]
+                        if isinstance(_preset, dict):
+                            _rect = _preset.get("rect")
+                            if isinstance(_rect, list):
+                                item["rect"] = _rect
+                            if _preset.get("cropEnabled") is False:
+                                item["cropEnabled"] = False
+                        elif isinstance(_preset, list):
+                            item["rect"] = _preset
             elif lane == "clothing" and item.get("category") == "汉服" and hanfu_view == "全部":
                 # Keep the selected garment's own view when using a fixed slot.
                 base = item.get("basePath") or item.get("path")
@@ -971,7 +994,11 @@ class PoseWearStudio:
                 try:
                     image = _load_image(path, item)
                     images.append(image)
-                    actual.append({"lane": lane, "path": str(path), "rect": item.get("rect"), "mirror": bool(item.get("mirror")), "width": int(image.shape[2]), "height": int(image.shape[1])})
+                    # selectedPath is the raw slot path chosen for this run,
+                    # before pose depth / crop rewrites. The front end writes it
+                    # back into selection_json after a "random on each run" so
+                    # the Studio/board shows the same asset the node rendered.
+                    actual.append({"lane": lane, "path": str(path), "selectedPath": str(raw) if raw else "", "rect": item.get("rect"), "mirror": bool(item.get("mirror")), "width": int(image.shape[2]), "height": int(image.shape[1])})
                 except Exception:
                     images.append(_blank_image())
                     actual.append({"lane": lane, "path": "", "width": 0, "height": 0})
