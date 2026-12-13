@@ -90,28 +90,31 @@ ComfyUI/models/Time_models/CharStudio/
 
 > 若不使用抠图（扣除背景）功能，可跳过本节，其余功能不受影响。
 
-工作台的「扣除背景」提供两种抠像方式。**一键人像抠像的模型已随节点包附带，开箱即用；只有智能抠像需要手动下载模型。** 两者都还需要各自安装一个依赖库，按需装你实际用到的那种即可。缺依赖时预览会显示具体安装步骤，不会不明原因地失败。
+工作台的「扣除背景」提供两种抠像方式。**完整分发包（zip）里已经把依赖库和模型全部打包好了——下载、解压、拷进 `custom_nodes`、重启即可使用，不用敲任何命令、不用手动下载模型。** 缺依赖时预览会显示具体安装步骤，不会不明原因地失败。
 
-| 抠像方式 | 依赖库 | 模型文件 | 是否需要手动放模型 |
+| 抠像方式 | 依赖库 | 模型文件 | 完整包内是否已包含 |
 |---|---|---|---|
-| 一键人像抠像（portrait） | `pip install mediapipe` | `selfie_segmenter.tflite`（约 244 KB） | **否，已随节点包附带** |
-| 智能抠像（smart） | `pip install transparent-background` | `ckpt_base.pth`（约 351 MB） | 是，见下方说明 |
+| 一键人像抠像（portrait） | `mediapipe` | `selfie_segmenter.tflite`（约 244 KB） | **都已包含** |
+| 智能抠像（smart） | `transparent-background` | `ckpt_base.pth`（约 351 MB） | **都已包含** |
 
-**一键人像抠像**：模型 `selfie_segmenter.tflite` 已放在节点包内的 `models/background_removal/`，不用手动下载。你**只需安装依赖库**：
+**用完整 zip 包安装（推荐，零命令）**：库放在节点包内的 `_vendor/`，模型放在 `models/background_removal/`。节点启动时会优先使用这些随包文件，不用你额外操作。解压后把整个 `Time-CharStudio` 文件夹放进 `ComfyUI/custom_nodes/`，重启 ComfyUI 即可。
+
+> 注意：随包的 `mediapipe` 二进制是针对 **Windows + Python 3.13** 构建的。如果你的 ComfyUI 用了别的 Python 版本，请看下面的"源码/git 安装"方式装对应版本的库。
+
+**源码 / git 安装（不含随包的大文件）**：从 GitHub clone 的仓库只含代码与 244KB 小模型（`_vendor` 与 351MB 的 ckpt 不进 git），需自行安装依赖：
 
 ```text
 pip install mediapipe
+pip install transparent-background
 ```
 
-装完重启 ComfyUI 即可使用。若你之前手动在 `ComfyUI/models/background_removal/` 放过同名模型，节点会优先用包内自带的那个；两者内容完全一致。
-
-**智能抠像**：安装 transparent-background 后，从官方 Releases 页下载 `ckpt_base.pth`：
+智能抠像还需下载 `ckpt_base.pth`（约 351 MB）：
 
 ```text
 https://github.com/plemeri/transparent-background/releases
 ```
 
-放到上表对应的 `.transparent-background` 用户目录，重启 ComfyUI 即可。该模型较大，国内网络建议使用加速或代理下载。
+放到 `C:\Users\<你的用户名>\.transparent-background\ckpt_base.pth`（Linux/macOS 为 `~/.transparent-background/ckpt_base.pth`），重启 ComfyUI 即可。该模型较大，国内网络建议使用加速或代理下载。一键人像抠像的 244KB 小模型已随源码附带，无需下载。
 
 素材根目录默认跟随 ComfyUI 自己的 `models` 目录（Windows / Linux / macOS 都适用），不用改代码。
 如果放在别的位置，打开工作台，点「重置筛选」右侧的齿轮按钮即可设置，不要手改 `nodes.py`。
