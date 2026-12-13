@@ -168,6 +168,48 @@ def _missing_model_error(key, path):
     return FileNotFoundError(
         f"{_MODEL_ERROR_MARKER}|{key}|{path}|{info['url']}|{info['install_hint']}"
     )
+
+
+def _import_cutout(import_fn):
+    """Import a cutout dependency with a two-pass, version-safe strategy.
+
+    Pass 1: bundled _vendor copy first (zero-setup installs). Because the
+            bundled mediapipe is pure Python + a ctypes DLL (no ABI-tagged
+            .pyd), this works across Windows Python versions.
+    Pass 2: if that fails for ANY reason (e.g. a platform/version mismatch),
+            drop _vendor from sys.path and retry against a system-installed
+            copy, so users who already `pip install`ed the lib still work.
+
+    `import_fn` is a zero-arg callable doing the actual imports and returning
+    the imported object(s). Returns (result, source) where source is
+    "vendor" / "system", or raises ImportError if both passes fail.
+    """
+    vend = str(_VENDOR)
+    # Pass 1: vendor on path (already inserted at module import time).
+    try:
+        return import_fn(), "vendor"
+    except Exception:
+        pass
+    # Pass 2: system copy — temporarily remove vendor from sys.path and clear
+    # any half-imported vendor modules so Python resolves fresh.
+    had = vend in sys.path
+    if had:
+        sys.path[:] = [p for p in sys.path if p != vend]
+    purged = []
+    try:
+        for name in list(sys.modules):
+            mod = sys.modules.get(name)
+            mod_file = getattr(mod, "__file__", None)
+            if mod_file and str(mod_file).startswith(vend):
+                purged.append((name, sys.modules.pop(name)))
+        return import_fn(), "system"
+    finally:
+        if had:
+            sys.path.insert(0, vend)
+        # Pass 2 failed; do not restore purged modules (they were broken).
+        # If it succeeded, sys.modules now holds the working system modules.
+
+
 _BACKGROUND_MASK_CACHE = OrderedDict()
 _BACKGROUND_MASK_LOCK = threading.RLock()
 
@@ -466,8 +508,12 @@ def _open_asset_image(path):
 
 @lru_cache(maxsize=1)
 def _get_inspyrenet():
-    try:
+    def _load():
         from transparent_background import Remover
+        return Remover
+
+    try:
+        Remover, _src = _import_cutout(_load)
     except ImportError:
         raise _missing_model_error("smart", INSPYRENET_CHECKPOINT)
 
@@ -479,9 +525,13 @@ def _get_inspyrenet():
 
 @lru_cache(maxsize=1)
 def _get_person_segmenter():
-    try:
+    def _load():
         from mediapipe.tasks import python as mp_python
         from mediapipe.tasks.python import vision
+        return mp_python, vision
+
+    try:
+        (mp_python, vision), _src = _import_cutout(_load)
     except ImportError:
         raise _missing_model_error("portrait", SELFIE_SEGMENTER_PATH)
 
@@ -506,7 +556,7 @@ def _foreground_probability(image, mode):
             return cached.astype(np.float32)
         if mode == "portrait":
             try:
-                import mediapipe as mp
+                mp, _mp_src = _import_cutout(lambda: __import__("mediapipe"))
             except ImportError:
                 raise _missing_model_error("portrait", SELFIE_SEGMENTER_PATH)
 
