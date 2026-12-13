@@ -497,6 +497,13 @@ let active = "clothing", assets = {}, page = 0, libraryFilters = {}, libraryFace
   // step-by-step guide. Raw English exceptions used to confuse installers.
   function formatPreviewError(message) {
     const text = String(message ?? "");
+    // Background auto-setup in progress: show a friendly "please wait" note.
+    const pending = "__PW_PENDING__";
+    if (text.includes(pending)) {
+      const parts = text.slice(text.indexOf(pending) + pending.length).split("|").map(p => (p || "").trim());
+      const note = parts[2] || (language === "en" ? "Preparing cutout components, please retry shortly." : "正在准备抠图组件，请稍后重试");
+      return note;
+    }
     const marker = "__PW_MISSING_MODEL__";
     if (!text.includes(marker)) return `预览失败：${text}`;
     const raw = text.slice(text.indexOf(marker) + marker.length).replace(/^preview render failed:\s*/, "").replace(/^\|/, "").trim();
