@@ -4,6 +4,7 @@
 # without prior written permission is prohibited.
 # https://github.com/shiguanggougouo/Time-CharStudio
 
+import sys
 import json
 import random
 import hashlib
@@ -24,6 +25,17 @@ from PIL import Image, ImageOps
 
 
 ROOT = Path(__file__).resolve().parent
+
+# Cutout dependencies ship inside the package (_vendor/) so a fresh install
+# works with zero pip commands.  Insert at the front so the bundled copies win
+# over any system-installed versions; fall back to the normal site-packages
+# search path if _vendor is absent (older installs / source checkouts).
+_VENDOR = ROOT / "_vendor"
+if _VENDOR.is_dir():
+    _vendor_path = str(_VENDOR)
+    if _vendor_path not in sys.path:
+        sys.path.insert(0, _vendor_path)
+
 CHARADB_REFERENCE_INDEX = ROOT / "data" / "charadb-hair-pose.json"
 SHISEI_SCENE_INDEX = ROOT / "data" / "shisei-scenes.json"
 SHISEI_SCENE_MEDIA = "https://shisei-media.indaloop.app/images/scene/plain/"
@@ -126,7 +138,12 @@ def asset_metadata_path():
 _BUNDLED_SEGMENTER = ROOT / "models" / "background_removal" / "selfie_segmenter.tflite"
 _GLOBAL_SEGMENTER = ROOT.parent.parent / "models" / "background_removal" / "selfie_segmenter.tflite"
 SELFIE_SEGMENTER_PATH = _BUNDLED_SEGMENTER if _BUNDLED_SEGMENTER.is_file() else _GLOBAL_SEGMENTER
-INSPYRENET_CHECKPOINT = Path.home() / ".transparent-background" / "ckpt_base.pth"
+# The 351MB smart-cutout checkpoint is bundled in the distributable zip but
+# intentionally gitignored.  Prefer it when present, else fall back to the
+# transparent-background user dir (older installs / source checkouts).
+_BUNDLED_CKPT = ROOT / "models" / "background_removal" / "ckpt_base.pth"
+_USER_CKPT = Path.home() / ".transparent-background" / "ckpt_base.pth"
+INSPYRENET_CHECKPOINT = _BUNDLED_CKPT if _BUNDLED_CKPT.is_file() else _USER_CKPT
 
 # Missing-model errors carry a stable marker the front end recognises, so the
 # preview can show a step-by-step guide instead of a raw English exception.

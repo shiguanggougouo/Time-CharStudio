@@ -4,6 +4,10 @@ __pycache__/
 .venv/
 venv/
 
+# Bundled vendor libs and large weights ship only in the distributable zip,
+# not in the git repo (keeps clones small). Source/git installs pip-install deps.
+_vendor/
+
 # No model files are part of this package; keep any local weights out of git.
 *.pth
 *.onnx
