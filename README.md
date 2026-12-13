@@ -99,7 +99,7 @@ ComfyUI/models/Time_models/CharStudio/
 
 **用完整 zip 包安装（推荐，零命令）**：库放在节点包内的 `_vendor/`，模型放在 `models/background_removal/`。节点启动时会优先使用这些随包文件，不用你额外操作。解压后把整个 `Time-CharStudio` 文件夹放进 `ComfyUI/custom_nodes/`，重启 ComfyUI 即可。
 
-> 注意：随包的 `mediapipe` 二进制是针对 **Windows + Python 3.13** 构建的。如果你的 ComfyUI 用了别的 Python 版本，请看下面的"源码/git 安装"方式装对应版本的库。
+> **关于 Python 版本**：随包的库是纯 Python 代码 + 一个 ctypes DLL（不含绑定 Python 版本的 `.pyd` 扩展），因此支持 **Windows 上常见的 Python 3.10–3.13**，不用管你 ComfyUI 用的是哪个版本。节点还带自动回退：万一随包库在你的环境加载失败，会自动改用你自己装过的同名库；两者都没有时，预览会给出明确的中文安装提示。仅在 **Linux / macOS** 上，随包的 Windows DLL 不可用，请用下面的"源码/git 安装"方式。
 
 **源码 / git 安装（不含随包的大文件）**：从 GitHub clone 的仓库只含代码与 244KB 小模型（`_vendor` 与 351MB 的 ckpt 不进 git），需自行安装依赖：
 
