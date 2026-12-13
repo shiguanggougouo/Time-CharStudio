@@ -497,11 +497,18 @@ let active = "clothing", assets = {}, page = 0, libraryFilters = {}, libraryFace
   // step-by-step guide. Raw English exceptions used to confuse installers.
   function formatPreviewError(message) {
     const text = String(message ?? "");
+    // Background auto-setup in progress: show a friendly "please wait" note.
+    const pending = "__PW_PENDING__";
+    if (text.includes(pending)) {
+      const parts = text.slice(text.indexOf(pending) + pending.length).split("|").map(p => (p || "").trim());
+      const note = parts[2] || (language === "en" ? "Preparing cutout components, please retry shortly." : "正在准备抠图组件，请稍后重试");
+      return note;
+    }
     const marker = "__PW_MISSING_MODEL__";
     if (!text.includes(marker)) return `预览失败：${text}`;
     const raw = text.slice(text.indexOf(marker) + marker.length).replace(/^preview render failed:\s*/, "").replace(/^\|/, "").trim();
     const [key, path, url, installHint] = raw.split("|").map(p => (p || "").trim());
-    const displayPath = path || (key === "smart" ? "~/.transparent-background/ckpt_base.pth" : "ComfyUI/models/background_removal/selfie_segmenter.tflite");
+    const displayPath = path || (key === "smart" ? "Time-CharStudio/models/background_removal/ckpt_base.pth" : "Time-CharStudio/models/background_removal/selfie_segmenter.tflite");
     if (language === "en") {
       const what = key === "smart" ? "Smart cutout (transparent-background)" : "One-click portrait cutout (MediaPipe)";
       return `Preview failed: ${what} is not ready. 1) Install: ${installHint || "see below"}. 2) Download the model from ${url || "the official source"} and place it at: ${displayPath}. Then restart ComfyUI.`;

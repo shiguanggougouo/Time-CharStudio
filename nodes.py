@@ -10,6 +10,7 @@ import random
 import hashlib
 import threading
 import io
+import time
 import urllib.request
 from collections import OrderedDict
 from functools import lru_cache
@@ -25,6 +26,26 @@ from PIL import Image, ImageOps
 
 
 ROOT = Path(__file__).resolve().parent
+
+# Automatic dependency / model setup (optional cutout features only).
+# Ensure this node's own directory is importable regardless of how ComfyUI
+# loads us (package import vs. direct file path).
+_root_str = str(ROOT)
+if _root_str not in sys.path:
+    sys.path.insert(0, _root_str)
+try:
+    import auto_setup
+except ImportError:  # loaded as a package
+    from . import auto_setup  # type: ignore
+
+# Kick off background dependency checks at load time. No-op when already
+# installed; on lightweight installs this silently installs the cutout libs
+# into the current interpreter with core libs pinned. Never blocks startup.
+for _mode in ("portrait", "smart"):
+    try:
+        auto_setup.ensure_libraries(_mode)
+    except Exception:
+        pass
 
 # Cutout dependencies ship inside the package (_vendor/) so a fresh install
 # works with zero pip commands.  Insert at the front so the bundled copies win
@@ -137,13 +158,19 @@ def asset_metadata_path():
 # global models dir for older installs / users who placed it there themselves.
 _BUNDLED_SEGMENTER = ROOT / "models" / "background_removal" / "selfie_segmenter.tflite"
 _GLOBAL_SEGMENTER = ROOT.parent.parent / "models" / "background_removal" / "selfie_segmenter.tflite"
-SELFIE_SEGMENTER_PATH = _BUNDLED_SEGMENTER if _BUNDLED_SEGMENTER.is_file() else _GLOBAL_SEGMENTER
 # The 351MB smart-cutout checkpoint is bundled in the distributable zip but
 # intentionally gitignored.  Prefer it when present, else fall back to the
 # transparent-background user dir (older installs / source checkouts).
 _BUNDLED_CKPT = ROOT / "models" / "background_removal" / "ckpt_base.pth"
 _USER_CKPT = Path.home() / ".transparent-background" / "ckpt_base.pth"
-INSPYRENET_CHECKPOINT = _BUNDLED_CKPT if _BUNDLED_CKPT.is_file() else _USER_CKPT
+
+
+def _resolve_model_path(key):
+    """Resolve a cutout model path at call time so a background auto-download
+    takes effect on the very next preview without a restart."""
+    if key == "portrait":
+        return _BUNDLED_SEGMENTER if _BUNDLED_SEGMENTER.is_file() else _GLOBAL_SEGMENTER
+    return _BUNDLED_CKPT if _BUNDLED_CKPT.is_file() else _USER_CKPT
 
 # Missing-model errors carry a stable marker the front end recognises, so the
 # preview can show a step-by-step guide instead of a raw English exception.
@@ -208,6 +235,34 @@ def _import_cutout(import_fn):
             sys.path.insert(0, vend)
         # Pass 2 failed; do not restore purged modules (they were broken).
         # If it succeeded, sys.modules now holds the working system modules.
+
+
+_PENDING_MARKER = "__PW_PENDING__"
+_AUTO_WAIT_SECONDS = 120  # max seconds a preview waits for background setup
+
+
+def _pending_error(key, message):
+    """Front-end marker: an auto step is still running, show progress text."""
+    return RuntimeError(f"{_PENDING_MARKER}|{key}|{message}")
+
+
+def _wait_auto(key, section, timeout=_AUTO_WAIT_SECONDS):
+    """Wait for a background auto-setup section to finish.
+
+    Returns True if it reached a terminal 'ok' state. Raises a pending error
+    (parseable by the front end) if it is still working when our wait expires,
+    so the user sees a clear message instead of a silent timeout.
+    """
+    deadline = time.monotonic() + timeout
+    while True:
+        st = auto_setup.get_status().get(section, {}).get(key, {}).get("status")
+        if st == "ok":
+            return True
+        if st == "failed":
+            return False
+        if time.monotonic() >= deadline:
+            raise _pending_error(key, auto_setup.busy_message(key) or "正在准备抠图组件，请稍后重试")
+        time.sleep(0.5)
 
 
 _BACKGROUND_MASK_CACHE = OrderedDict()
@@ -509,18 +564,31 @@ def _open_asset_image(path):
 @lru_cache(maxsize=1)
 def _get_inspyrenet():
     def _load():
-        from transparent_background import Remover
+        # Import the module directly to skip transparent_background's optional
+        # flet GUI import in __init__ (not needed for cutout).
+        from transparent_background.Remover import Remover
         return Remover
+
+    ckpt = _resolve_model_path("smart")
+    if not ckpt.is_file():
+        auto_setup.ensure_model("smart")
+        if not _wait_auto("smart", "models"):
+            raise _missing_model_error("smart", _BUNDLED_CKPT)
+        ckpt = _resolve_model_path("smart")
 
     try:
         Remover, _src = _import_cutout(_load)
     except ImportError:
-        raise _missing_model_error("smart", INSPYRENET_CHECKPOINT)
+        auto_setup.ensure_libraries("smart")
+        if not _wait_auto("smart", "libraries"):
+            raise _missing_model_error("smart", _BUNDLED_CKPT)
+        try:
+            Remover, _src = _import_cutout(_load)
+        except ImportError:
+            raise _missing_model_error("smart", _BUNDLED_CKPT)
 
-    if not INSPYRENET_CHECKPOINT.is_file():
-        raise _missing_model_error("smart", INSPYRENET_CHECKPOINT)
     device = "cuda:0" if torch.cuda.is_available() else "cpu"
-    return Remover(mode="base", jit=False, device=device, ckpt=str(INSPYRENET_CHECKPOINT))
+    return Remover(mode="base", jit=False, device=device, ckpt=str(ckpt))
 
 
 @lru_cache(maxsize=1)
@@ -530,15 +598,26 @@ def _get_person_segmenter():
         from mediapipe.tasks.python import vision
         return mp_python, vision
 
+    seg_path = _resolve_model_path("portrait")
+    if not seg_path.is_file():
+        auto_setup.ensure_model("portrait")
+        if not _wait_auto("portrait", "models"):
+            raise _missing_model_error("portrait", _BUNDLED_SEGMENTER)
+        seg_path = _resolve_model_path("portrait")
+
     try:
         (mp_python, vision), _src = _import_cutout(_load)
     except ImportError:
-        raise _missing_model_error("portrait", SELFIE_SEGMENTER_PATH)
+        auto_setup.ensure_libraries("portrait")
+        if not _wait_auto("portrait", "libraries"):
+            raise _missing_model_error("portrait", _BUNDLED_SEGMENTER)
+        try:
+            (mp_python, vision), _src = _import_cutout(_load)
+        except ImportError:
+            raise _missing_model_error("portrait", _BUNDLED_SEGMENTER)
 
-    if not SELFIE_SEGMENTER_PATH.is_file():
-        raise _missing_model_error("portrait", SELFIE_SEGMENTER_PATH)
     options = vision.ImageSegmenterOptions(
-        base_options=mp_python.BaseOptions(model_asset_path=str(SELFIE_SEGMENTER_PATH)),
+        base_options=mp_python.BaseOptions(model_asset_path=str(seg_path)),
         output_category_mask=False,
         output_confidence_masks=True,
     )
@@ -558,7 +637,13 @@ def _foreground_probability(image, mode):
             try:
                 mp, _mp_src = _import_cutout(lambda: __import__("mediapipe"))
             except ImportError:
-                raise _missing_model_error("portrait", SELFIE_SEGMENTER_PATH)
+                auto_setup.ensure_libraries("portrait")
+                if not _wait_auto("portrait", "libraries"):
+                    raise _missing_model_error("portrait", _BUNDLED_SEGMENTER)
+                try:
+                    mp, _mp_src = _import_cutout(lambda: __import__("mediapipe"))
+                except ImportError:
+                    raise _missing_model_error("portrait", _BUNDLED_SEGMENTER)
 
             segmenter = _get_person_segmenter()
             frame = mp.Image(image_format=mp.ImageFormat.SRGB, data=rgb)
