@@ -515,10 +515,10 @@ def _get_inspyrenet():
     try:
         Remover, _src = _import_cutout(_load)
     except ImportError:
-        raise _missing_model_error("smart", INSPYRENET_CHECKPOINT)
+        raise _missing_model_error("smart", _BUNDLED_CKPT)
 
     if not INSPYRENET_CHECKPOINT.is_file():
-        raise _missing_model_error("smart", INSPYRENET_CHECKPOINT)
+        raise _missing_model_error("smart", _BUNDLED_CKPT)
     device = "cuda:0" if torch.cuda.is_available() else "cpu"
     return Remover(mode="base", jit=False, device=device, ckpt=str(INSPYRENET_CHECKPOINT))
 
@@ -533,10 +533,10 @@ def _get_person_segmenter():
     try:
         (mp_python, vision), _src = _import_cutout(_load)
     except ImportError:
-        raise _missing_model_error("portrait", SELFIE_SEGMENTER_PATH)
+        raise _missing_model_error("portrait", _BUNDLED_SEGMENTER)
 
     if not SELFIE_SEGMENTER_PATH.is_file():
-        raise _missing_model_error("portrait", SELFIE_SEGMENTER_PATH)
+        raise _missing_model_error("portrait", _BUNDLED_SEGMENTER)
     options = vision.ImageSegmenterOptions(
         base_options=mp_python.BaseOptions(model_asset_path=str(SELFIE_SEGMENTER_PATH)),
         output_category_mask=False,
@@ -558,7 +558,7 @@ def _foreground_probability(image, mode):
             try:
                 mp, _mp_src = _import_cutout(lambda: __import__("mediapipe"))
             except ImportError:
-                raise _missing_model_error("portrait", SELFIE_SEGMENTER_PATH)
+                raise _missing_model_error("portrait", _BUNDLED_SEGMENTER)
 
             segmenter = _get_person_segmenter()
             frame = mp.Image(image_format=mp.ImageFormat.SRGB, data=rgb)
