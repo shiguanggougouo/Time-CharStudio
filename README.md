@@ -86,6 +86,33 @@ ComfyUI/models/Time_models/CharStudio/
 
 放好后重启 ComfyUI，素材库中即可看到人像、服装、姿势、发型、场景、光线六类参考图。
 
+## 抠图模型（可选功能）
+
+> 角色工坊节点包本身不含任何模型/权重文件。若不使用抠图（扣除背景）功能，可跳过本节，其余功能不受影响。
+
+工作台的「扣除背景」提供两种抠像方式，各自需要额外安装依赖库和模型文件：**两者只需装你实际用到的那种**。缺依赖时预览会显示具体安装步骤，不会不明原因地失败。
+
+| 抠像方式 | 依赖库 | 模型文件 | 放置位置 | 大小 |
+|---|---|---|---|---|
+| 一键人像抠像（portrait） | `pip install mediapipe` | `selfie_segmenter.tflite` | `ComfyUI/models/background_removal/selfie_segmenter.tflite` | 约 244 KB |
+| 智能抠像（smart） | `pip install transparent-background` | `ckpt_base.pth` | `C:\Users\<你的用户名>\.transparent-background\ckpt_base.pth`（Linux/macOS 为 `~/.transparent-background/ckpt_base.pth`） | 约 351 MB |
+
+**一键人像抠像**：安装 mediapipe 后，从 MediaPipe 官方地址下载模型：
+
+```text
+https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/1/selfie_segmenter.tflite
+```
+
+下载后重命名为 `selfie_segmenter.tflite`，放到 `ComfyUI/models/background_removal/` 目录下（目录不存在就新建），重启 ComfyUI 即可。
+
+**智能抠像**：安装 transparent-background 后，从官方 Releases 页下载 `ckpt_base.pth`：
+
+```text
+https://github.com/plemeri/transparent-background/releases
+```
+
+放到上表对应的 `.transparent-background` 用户目录，重启 ComfyUI 即可。该模型较大，国内网络建议使用加速或代理下载。
+
 素材根目录默认跟随 ComfyUI 自己的 `models` 目录（Windows / Linux / macOS 都适用），不用改代码。
 如果放在别的位置，打开工作台，点「重置筛选」右侧的齿轮按钮即可设置，不要手改 `nodes.py`。
 `_metadata` 的来源与授权说明见该目录内的 `资料来源与授权说明.txt`。
