@@ -120,7 +120,12 @@ def asset_metadata_path():
     return asset_root() / "posewear_asset_metadata.json"
 
 
-SELFIE_SEGMENTER_PATH = ROOT.parent.parent / "models" / "background_removal" / "selfie_segmenter.tflite"
+# One-click portrait cutout ships a tiny (244KB) segmenter model inside the
+# package, so fresh installs work out of the box.  Fall back to ComfyUI's
+# global models dir for older installs / users who placed it there themselves.
+_BUNDLED_SEGMENTER = ROOT / "models" / "background_removal" / "selfie_segmenter.tflite"
+_GLOBAL_SEGMENTER = ROOT.parent.parent / "models" / "background_removal" / "selfie_segmenter.tflite"
+SELFIE_SEGMENTER_PATH = _BUNDLED_SEGMENTER if _BUNDLED_SEGMENTER.is_file() else _GLOBAL_SEGMENTER
 INSPYRENET_CHECKPOINT = Path.home() / ".transparent-background" / "ckpt_base.pth"
 
 # Missing-model errors carry a stable marker the front end recognises, so the
