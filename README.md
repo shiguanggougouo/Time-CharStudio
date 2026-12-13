@@ -30,7 +30,7 @@ B 站保姆级视频教程（UP 主：Time-AI），涵盖角色工坊的安装�
 
 下载完整节点包（已内置抠图所需的依赖库和全部模型）：
 
-**下载：** https://pan.quark.cn/s/df648baf0626
+**下载：** https://pan.quark.cn/s/ff06a5dc10b0
 
 下载后解压，把整个 `Time-CharStudio` 文件夹放进 `ComfyUI/custom_nodes/`，重启 ComfyUI 即可。**不用敲任何命令、不用手动下载模型**——依赖库放在节点内的 `_vendor/`，两个抠图模型放在节点内的 `models/background_removal/`，节点启动时自动使用。
 
