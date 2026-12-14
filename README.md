@@ -26,6 +26,8 @@ B 站保姆级视频教程（UP 主：Time-AI），涵盖角色工坊的安装�
 
 提供三种安装方式，任选其一即可。**想开箱即用、零命令，选方式一。**
 
+> **重要提示（2026-12 起）**：Comfy Registry 目前将 `1.2.2` 标记为 `Flagged`（安全扫描误报，已提交人工复核）。这会导致 **ComfyUI Manager 的版本下拉框里暂时看不到 1.2.2**，只能看到 `1.1.0` / `1.0.0` / `nightly`。此时**不要用 Manager 装**（选 nightly 会在常见安全等级下被拦，选旧版则拿不到最新修复）——请改用**方式一（完整包）**或**方式三（手动 Git 安装）**，两者都能拿到 1.2.2 的全部功能。待复核通过、1.2.2 恢复为 Active 后，Manager 方式即可正常使用。
+
 ### 方式一：完整节点包（推荐，开箱即用）
 
 下载完整节点包（已内置抠图所需的依赖库和全部模型）：
@@ -38,9 +40,11 @@ B 站保姆级视频教程（UP 主：Time-AI），涵盖角色工坊的安装�
 
 ### 方式二：ComfyUI Manager 安装（轻量包）
 
-打开 ComfyUI Manager → **Custom Nodes Manager**，搜索 **Time CharStudio**，点击安装，并在版本下拉框中选择**最新的正式版本号**（当前为 `1.2.2`），**不要选 `nightly`**。
+> ⚠️ **当前受限**：由于 `1.2.2` 被 Registry 标记为 `Flagged`（安全扫描误报，复核中），Manager 的版本下拉框**暂时看不到 1.2.2**。若你打开后下拉框里只有 `1.1.0` / `1.0.0` / `nightly`，请**跳过此方式**，改用方式一或方式三，以免装到旧版或被安全提示拦截。待 1.2.2 恢复 Active 后本方式自动恢复。
 
-该方式走 Comfy Registry 官方渠道，属于低风险节点，任何安全等级下都能直接安装，不会弹出安全提示。也可以用等效的命令行方式安装：
+在版本框里能看到 `1.2.2` 时：打开 ComfyUI Manager → **Custom Nodes Manager**，搜索 **Time CharStudio**，点击安装并选择 **`1.2.2`**，**不要选 `nightly`**（nightly 走 GitHub 安装，会在常见安全等级下被拦）。
+
+该方式走 Comfy Registry 官方渠道，属于低风险节点。等效的命令行方式（直接取最新正式版，**不受版本框过滤影响**）：
 
 ```bash
 comfy node install time-charstudio
@@ -48,22 +52,27 @@ comfy node install time-charstudio
 
 > 此方式装到的是**轻量包**（仓库不含大体积文件），抠图功能需按下方「抠图依赖（仅轻量包需要）」补齐。不使用抠图则无需补齐，其余功能正常。
 
-### 方式三：Git 安装（轻量包）
+### 方式三：Git 安装 / 手动安装（轻量包，推荐用于当前 Manager 受限期）
 
-在 ComfyUI Manager 中选择 **Install via Git URL**，填入本仓库地址：
+**这是管理器装不到最新版时的可靠替代**：直接从 GitHub 取 `main` 分支（当前即 1.2.2 全部修复），完全绕过 Manager 的版本框和安全等级限制。
 
-```text
-https://github.com/shiguanggougouo/Time-CharStudio
-```
-
-或直接在 `ComfyUI/custom_nodes/` 目录下手动克隆：
+**方法 A：手动克隆**（需本机装了 git）
 
 ```bash
 cd ComfyUI/custom_nodes
 git clone https://github.com/shiguanggougouo/Time-CharStudio.git
 ```
 
-Git 方式拉取的是仓库 `main` 分支的最新代码；部分安全等级下 Manager 会弹出安全提示，需在 Manager 设置中开启 `allow_git_url_install`。同样为轻量包，抠图依赖见下方。
+**方法 B：下载仓库压缩包**（无需 git，最省事）
+
+打开 `https://github.com/shiguanggougouo/Time-CharStudio`，点绿色 **Code** 按钮 → **Download ZIP**；解压后把文件夹重命名为 `Time-CharStudio`，放进 `ComfyUI/custom_nodes/`。
+
+也可直接下载固定版本（v1.2.2）：
+`https://github.com/shiguanggougouo/Time-CharStudio/archive/refs/tags/v1.2.2.zip`
+
+> **关于 Manager 的 "Install via Git URL" 按钮**：该功能属于高安全等级操作，在默认的 `normal` 安全等级下会被拦（弹出 "only custom nodes from the default channel can be installed" 之类的提示）。若要通过 Manager 的该按钮安装，需要把 comfyui 目录 `user/__manager/config.ini` 里的 `security_level` 改为 `weak` 并重启——**一般用户不建议这么做，用上面的手动克隆 / 下载 ZIP 即可**。
+
+Git 方式为轻量包，抠图依赖见下方；拉取的是 `main` 分支最新代码。
 
 **无论哪种方式，安装后都要重启 ComfyUI**，前端扩展与素材库接口才会加载。
 
