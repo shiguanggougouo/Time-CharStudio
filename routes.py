@@ -20,17 +20,6 @@ from PIL import Image
 from server import PromptServer
 
 from .nodes import EXTS, LANES, ROOT, asset_metadata_path, asset_root, asset_root_info, catalog_root, reset_asset_root, set_asset_root, _download_external_costume, _download_external_light, _download_external_scene, _external_costume_categories, _external_costume_index, _external_costume_record, _external_light_index, _external_light_record, _external_scene_index, _external_scene_record, _load_image, _open_asset_image, _pose_variant_path, _remote_cache_path
-try:
-    from . import auto_setup as _auto_setup
-except ImportError:  # pragma: no cover
-    _auto_setup = None
-
-@PromptServer.instance.routes.get("/posewear/autosetup-status")
-async def _autosetup_status(request):
-    """Progress of background cutout dependency install / model download."""
-    data = _auto_setup.get_status() if _auto_setup else {}
-    return web.json_response(data)
-
 _GALLERY = {
     "person": ("portrait", "人像"),
     "clothing": ("costume", "服装"),
