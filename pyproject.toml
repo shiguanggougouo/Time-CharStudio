@@ -1,11 +1,18 @@
 [project]
 name = "time-charstudio"
-version = "1.2.3"
-description = "A local-first ComfyUI reference workbench with six asset lanes (person, costume, pose, hair, scene, other), crop editing, per-lane random selection, saved presets, multi-view browsing, and six image outputs."
+version = "1.2.4"
+description = "A local-first ComfyUI reference workbench with six asset lanes (person, costume, pose, hair, scene, other), crop editing, cutout, per-lane random selection, saved presets, multi-view browsing, and six image outputs."
 requires-python = ">=3.10"
-# torch, Pillow, NumPy and OpenCV are provided by ComfyUI. Never list torch here:
-# pip may replace ComfyUI's CUDA build with a CPU wheel.
-dependencies = []
+# Cutout dependencies are declared here so ComfyUI-Manager installs them in a
+# central, auditable way. No runtime package installation is performed.
+# Only the two top-level packages are listed; pip resolves their transitive
+# dependencies itself. torch / torchvision / numpy are provided by ComfyUI and
+# are deliberately NOT listed: their installed CUDA builds already satisfy the
+# upstream version constraints, so pip will not replace them with CPU wheels.
+dependencies = [
+    "mediapipe>=0.10.14",
+    "transparent-background>=1.2.12",
+]
 license = { file = "LICENSE" }
 
 [project.urls]
