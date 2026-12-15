@@ -1,6 +1,17 @@
 # Kept in git but excluded from the Comfy Registry archive
 .gitignore
+.git/
+.github/
 __pycache__/
 *.pyc
+*.bak
 INSTALL.md
+# Cutout models are downloaded at runtime (see auto_setup.py) and are large.
+# Never ship them in the lightweight Registry archive.
+models/
+# Bundled dependency copies are for the offline full bundle only. Registry
+# installs get these from pip via pyproject.toml instead.
+_vendor/
+# Local docs / backups need not ship.
+docs/
 # web/ and data/ MUST ship: the front-end extension and catalogs are required.
