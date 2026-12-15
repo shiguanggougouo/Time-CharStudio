@@ -218,15 +218,13 @@ function makeDialog(node, target = null) {
       const updatesBody = $(".pw-updates-popover .pw-updates-body");
       if (updatesBody) {
         const html = language === "zh"
-          ? `<section class="pw-update-entry"><h4>Time・角色工坊 v1.2.3 更新</h4><p>· 移除抠像功能：节点体积大幅减小，不再需要自动安装依赖 / 下载模型\n· 移除后 ComfyUI Manager 可正常搜索安装到最新版，无需再走完整包或手动 Git\n· 素材搭配、裁剪、调色、随机、预设等全部功能保持不变</p></section>`
+          ? `<section class="pw-update-entry"><h4>Time・角色工坊 v1.2.4 更新</h4><p>· 抠像功能回归：人像一键抠图与智能抠像画笔全部恢复，管理器可正常安装\n· 合规改写：依赖交给 ComfyUI Manager 统一安装，不再在运行时偷偷装库，兼容 Registry 审核\n· 模型按需下载：不再随包附带大模型，首次使用时后台自动下载，包体大幅减小\n· 特别感谢「程序媛之友」在本项目开发中给予的大量帮助</p></section>`
             + `<div class="pw-updates-history-label">历史版本</div>`
-            + `<section class="pw-update-entry"><h4>Time・角色工坊 v1.2.2 更新</h4><p>· 修复"每次生成随机"：人像、姿势分类筛选后也能正常随机，不再卡住不变\n· 运行结果实时同步：节点预览、工作台、创作台三处显示一致，换素材后不再显示旧图\n· 裁剪框记忆修正：调好的裁剪框换素材不再被旧预设覆盖；勾选"应用到之后"才保留框，没勾选就回到原图范围\n· 随机换素材后，保存的裁剪框现在真正生效；裁剪设置弹窗底部选项对齐更整齐\n· 轻量包自动装库 / 下载模型失败后可自动重试，不用重启 ComfyUI\n· 人像打开时不再莫名出现裁剪框（全图范围视为未裁剪）\n· 智能抠像画笔按颜色相似度扩展到整片相连区域，并以半透明显示起效范围\n· 人像抠图兼容 mediapipe 0.10.x / 1.x，旧版不再出现只剩竖带的 mask\n· 特别感谢「程序媛之友」在本版本开发中给予的大量帮助</p></section>`
             + `<section class="pw-update-entry"><h4>Time・角色工坊 v1.2 更新</h4><p>· 抠图开箱即用：完整包已内置依赖库与全部模型，解压拷进 custom_nodes 就能用，不用敲命令、不用手动下载\n· 一键人像抠像模型随节点附带；智能抠像的库与大模型也在完整包里一次备齐\n· 跨 Python 版本兼容：优先用随包库，加载失败自动回退到你已装的库，Windows 常见 Python 版本都支持\n· 轻量包运行时自动安装依赖、自动下载模型，并锁定核心库版本不伤你的 CUDA 环境\n· 缺依赖时弹出中文分步指引，明确告诉你装什么、放哪、怎么重启，不再甩英文报错</p></section>`
             + `<section class="pw-update-entry"><h4>Time・角色工坊 v1.1 更新</h4><p>· 素材路径支持手动指定：换盘、跨平台、改存放位置，工作台里点一下就能切换，不用改代码\n· 随机逻辑全面修正：分类筛选真正生效，随机搭配、逐条随机、重置筛选都按你选的分类走\n· 白模姿态素材已剔除 NSFW 内容，可放心使用\n· 裁剪体验优化：默认干净打开，裁剪框与启用状态随预设记忆，开关状态一眼可辨</p></section>`
             + `<section class="pw-update-entry"><h4>Time・角色工坊 v1.0 正式发布</h4><p>· 六轨参考一站备齐：人像 / 服装 / 姿势 / 发型 / 场景 / 光线\n· 缩略图本地缓存，素材库秒开；双击裁剪、多视角切换随手就来\n· 随机搭配 + 收藏组合，灵感不等待；六路图像输出直接接入工作流\n· 中英双语、明暗主题、素材来源透明可查，用得顺手也用得放心</p></section>`
-          : `<section class="pw-update-entry"><h4>Time CharStudio v1.2.3 update</h4><p>· Removed the cutout feature: the node is much smaller and no longer needs auto-installed dependencies or model downloads\n· ComfyUI Manager can now find and install the latest version normally - no full bundle or manual Git needed\n· All other features (asset mixing, crop, color, randomize, presets) stay the same</p></section>`
+          : `<section class="pw-update-entry"><h4>Time CharStudio v1.2.4 update</h4><p>· Cutout is back: one-click portrait cutout and the smart brush are restored, and Manager can install it normally\n· Registry-compliant rewrite: dependencies are installed centrally by ComfyUI-Manager\n· Models download on demand: no large models ship in the package - they are fetched in the background on first use, keeping the archive small\n· Special thanks to 程序媛之友 for all the generous help throughout this project</p></section>`
             + `<div class="pw-updates-history-label">History</div>`
-            + `<section class="pw-update-entry"><h4>Time CharStudio v1.2.2 update</h4><p>· Randomize fixed: portrait and pose now shuffle correctly even with category filters applied\n· Run results stay in sync: node preview, Studio and creation board all show the same asset - no more stale images after a swap\n· Crop memory corrected: your tuned crop box is no longer clobbered by an old preset; "apply to later" keeps the box, leaving it unchecked returns to the full image\n· Saved crop presets now really apply after a random swap; the crop dialog footer is neatly aligned\n· Auto-install / auto-download can retry after a failure - no ComfyUI restart needed\n· Portraits no longer open with a stray crop box (a full-image rect counts as no crop)\n· Smart brush follows color similarity across the whole connected area, with a translucent preview of the affected range\n· Portrait cutout now works across mediapipe 0.10.x / 1.x - no more vertical-strip masks on older versions\n· Special thanks to 程序媛之友 for all the generous help throughout this release</p></section>`
             + `<section class="pw-update-entry"><h4>Time CharStudio v1.2 update</h4><p>· Cutout works out of the box: the full bundle packs all libraries and models - unzip into custom_nodes and go, no commands or manual downloads\n· The portrait model ships with the node; smart-cutout's library and large checkpoint are bundled in the full package too\n· Cross-Python compatibility: bundled libraries load first and fall back to your installed copies if needed - works across common Windows Python versions\n· Lightweight packages auto-install dependencies and auto-download models at runtime, pinning core libs so your CUDA setup stays intact\n· Missing dependencies now show a clear step-by-step guide: what to install, where to put it, and when to restart - no more cryptic errors</p></section>`
             + `<section class="pw-update-entry"><h4>Time CharStudio v1.1 update</h4><p>· Set the asset root by hand: switch drives, platforms or folders right in the studio - no code edits needed\n· Randomizer fixed: category filters now really apply, from random combos to per-lane shuffle and reset\n· NSFW images removed from white-model pose assets, safe to use with confidence\n· Cropping refined: opens clean by default, remembers your crop box and enabled state with each preset</p></section>`
             + `<section class="pw-update-entry"><h4>Time CharStudio v1.0 is here!</h4><p>· Six asset lanes in one place: portrait, costume, pose, hair, scene and lighting\n· Locally cached thumbnails keep the library instant, with crop editing and multi-view browsing one click away\n· Random combos and saved presets spark ideas fast; six image outputs plug straight into your workflow\n· Bilingual UI, light and dark themes, and clear source credits - create with confidence</p></section>`;
@@ -307,7 +305,7 @@ let active = "clothing", assets = {}, page = 0, libraryFilters = {}, libraryFace
   function renderCards() {
     cards.innerHTML = CATS.filter(([id]) => slots[id]).map(([id, label]) => {
       const item = slots[id];
-      return `<article class="pw-card ${focusedLane === id ? "selected" : ""}" data-card="${id}"><div class="pw-card-image"><img loading="lazy" class="${item.mirror ? "pw-mirrored" : ""}" src="${itemPreviewUrl(item, id)}" alt="${label}"><button type="button" class="pw-card-delete" data-remove="${id}" title="删除${label}素材">×</button></div><b>${label}</b><small class="pw-resolution" data-resolution="${id}"></small><div class="pw-card-tools"><button type="button" data-replace="${id}" title="替换：重新选择素材">↻</button><button type="button" data-mirror="${id}" class="${item.mirror ? "active" : ""}" title="镜像：水平翻转图像">⇄</button>${id === "pose" ? `<button type="button" data-pose-mode class="${item.depth ? "active" : ""}" title="${item.depth ? "深度图：单击切回白模图" : "白模图：单击切到深度图"}">${item.depth ? "◒" : "◐"}</button>` : ""}<button type="button" data-crop-toggle="${id}" class="${isEffectiveCrop(item) ? "active" : ""}" title="裁剪：打开裁剪设置">✂</button><button type="button" data-color="${id}" class="${item.effects?.color?.enabled ? "active" : ""}" title="调色：自然饱和度、亮度、对比度、曝光">◐</button></div></article>`;
+      return `<article class="pw-card ${focusedLane === id ? "selected" : ""}" data-card="${id}"><div class="pw-card-image"><img loading="lazy" class="${item.mirror ? "pw-mirrored" : ""}" src="${itemPreviewUrl(item, id)}" alt="${label}"><button type="button" class="pw-card-delete" data-remove="${id}" title="删除${label}素材">×</button></div><b>${label}</b><small class="pw-resolution" data-resolution="${id}"></small><div class="pw-card-tools"><button type="button" data-replace="${id}" title="替换：重新选择素材">↻</button><button type="button" data-mirror="${id}" class="${item.mirror ? "active" : ""}" title="镜像：水平翻转图像">⇄</button>${id === "pose" ? `<button type="button" data-pose-mode class="${item.depth ? "active" : ""}" title="${item.depth ? "深度图：单击切回白模图" : "白模图：单击切到深度图"}">${item.depth ? "◒" : "◐"}</button>` : ""}<button type="button" data-crop-toggle="${id}" class="${isEffectiveCrop(item) ? "active" : ""}" title="裁剪：打开裁剪设置">✂</button><button type="button" data-background="${id}" class="${item.effects?.removeBackground?.enabled ? "active" : ""}" title="扣除背景：设置方式、强度或浅灰底">▧</button><button type="button" data-color="${id}" class="${item.effects?.color?.enabled ? "active" : ""}" title="调色：自然饱和度、亮度、对比度、曝光">◐</button></div></article>`;
     }).join("") || "<p class='pw-empty'>从左侧选择参考素材</p>";
     cards.querySelectorAll(".pw-card img").forEach(img => img.addEventListener("load", () => {
       const id = img.closest("[data-card]").dataset.card, item = slots[id];
@@ -317,7 +315,7 @@ let active = "clothing", assets = {}, page = 0, libraryFilters = {}, libraryFace
     }, { once: true }));
     cards.querySelectorAll(".pw-card").forEach(card => {
       const id = card.dataset.card, item = slots[id];
-      if (item?.effects?.color?.enabled) {
+      if (item?.effects?.removeBackground?.enabled || item?.effects?.color?.enabled) {
         const image = card.querySelector("img"); image.classList.remove("pw-mirrored"); image.style.transform = "";
         showEffectPreview(image, item, id);
       }
@@ -520,9 +518,28 @@ let active = "clothing", assets = {}, page = 0, libraryFilters = {}, libraryFace
   };
   const assetDisplayName = asset => language === "en" && asset?.nameEn ? asset.nameEn : localized(asset?.name);
 
+  // Turn the backend's structured missing-model error into a friendly,
+  // step-by-step guide. Raw English exceptions used to confuse installers.
   function formatPreviewError(message) {
-    const text = String(message ?? "").replace(/^preview render failed:\s*/, "");
-    return language === "en" ? `Preview failed: ${text}` : `预览失败：${text}`;
+    const text = String(message ?? "");
+    // Background auto-setup in progress: show a friendly "please wait" note.
+    const pending = "__PW_PENDING__";
+    if (text.includes(pending)) {
+      const parts = text.slice(text.indexOf(pending) + pending.length).split("|").map(p => (p || "").trim());
+      const note = parts[2] || (language === "en" ? "Preparing cutout components, please retry shortly." : "正在准备抠图组件，请稍后重试");
+      return note;
+    }
+    const marker = "__PW_MISSING_MODEL__";
+    if (!text.includes(marker)) return `预览失败：${text}`;
+    const raw = text.slice(text.indexOf(marker) + marker.length).replace(/^preview render failed:\s*/, "").replace(/^\|/, "").trim();
+    const [key, path, url, installHint] = raw.split("|").map(p => (p || "").trim());
+    const displayPath = path || (key === "smart" ? "Time-CharStudio/models/background_removal/ckpt_base.pth" : "Time-CharStudio/models/background_removal/selfie_segmenter.tflite");
+    if (language === "en") {
+      const what = key === "smart" ? "Smart cutout (transparent-background)" : "One-click portrait cutout (MediaPipe)";
+      return `Preview failed: ${what} is not ready. 1) Install: ${installHint || "see below"}. 2) Download the model from ${url || "the official source"} and place it at: ${displayPath}. Then restart ComfyUI.`;
+    }
+    const what = key === "smart" ? "智能抠像（transparent-background）" : "一键人像抠像（MediaPipe）";
+    return `预览失败：${what}尚未准备好。请 1) 安装依赖：${installHint || "见下方说明"}；2) 从 ${url || "官方地址"} 下载模型，放到：${displayPath}；然后重启 ComfyUI。`;
   }
   function primaryFacet(lane) { return ({ person: "分区", clothing: "一级分类", pose: "体系", hairstyle: "一级分类", scene: "文件夹", other: "文件夹" })[lane] || "分类"; }
   function readFavorites() { try { const value = JSON.parse(localStorage.getItem(favoriteStorageKey) || "[]"); return Array.isArray(value) ? value : []; } catch { return []; } }
@@ -1375,16 +1392,17 @@ let active = "clothing", assets = {}, page = 0, libraryFilters = {}, libraryFace
     if (remove) { writePresets(readPresets().filter(p => p.id !== remove.dataset.deletePreset)); renderPresets(); }
   });
   cards.addEventListener("click", e => {
-    const remove = e.target.closest("[data-remove]"), mirror = e.target.closest("[data-mirror]"), replace = e.target.closest("[data-replace]"), poseMode = e.target.closest("[data-pose-mode]"), cropToggle = e.target.closest("[data-crop-toggle]"), color = e.target.closest("[data-color]");
-    const control = remove || mirror || replace || poseMode || cropToggle || color;
+    const remove = e.target.closest("[data-remove]"), mirror = e.target.closest("[data-mirror]"), replace = e.target.closest("[data-replace]"), poseMode = e.target.closest("[data-pose-mode]"), cropToggle = e.target.closest("[data-crop-toggle]"), background = e.target.closest("[data-background]"), color = e.target.closest("[data-color]");
+    const control = remove || mirror || replace || poseMode || cropToggle || background || color;
     if (!control) return;
     e.preventDefault(); e.stopPropagation();
-    const id = control.dataset.remove || control.dataset.mirror || control.dataset.replace || control.dataset.cropToggle || control.dataset.color || (poseMode ? "pose" : "");
+    const id = control.dataset.remove || control.dataset.mirror || control.dataset.replace || control.dataset.cropToggle || control.dataset.background || control.dataset.color || (poseMode ? "pose" : "");
     if (remove) { slots[id] = null; if (focusedLane === id) focusedLane = ""; renderCards(); renderItems(); persist(); }
     else if (mirror) { slots[id].mirror = !slots[id].mirror; renderCards(); persist(); }
     else if (replace) { replacingLane = id; openLibrary(id); }
     else if (poseMode) { slots.pose.depth = !slots.pose.depth; renderItems(); renderCards(); persist(); }
     else if (cropToggle) openCropEditor(slots[id], () => { focusedLane = id; renderCards(); persist(); }, id);
+    else if (background) openNodeBackgroundDialog(node, id, selection => { slots[id] = selection[id]; renderCards(); persist(); });
     else if (color) openNodeColorDialog(node, id, selection => { slots[id] = selection[id]; renderCards(); persist(); });
   });
   cards.addEventListener("click", e => {
@@ -1471,7 +1489,7 @@ function renderNodePreview(node, actual = null) {
     if (src) {
       img.hidden = false; empty.hidden = true;
       const previewItem = { ...saved, path: output?.path || saved.path, rect: output?.rect || saved.rect, mirror: output?.mirror ?? saved.mirror };
-      if (previewItem.effects?.color?.enabled) {
+      if (previewItem.effects?.removeBackground?.enabled || previewItem.effects?.color?.enabled) {
         img.style.transform = "";
         showEffectPreview(img, previewItem, lane);
       } else {
@@ -1632,6 +1650,152 @@ function syncRunSelectionToWidget(node, actual) {
   node.setDirtyCanvas(true, true);
   // Refresh an open workbench so its Studio cards match the node.
   if (node.__timeClothRefreshDialog) { try { node.__timeClothRefreshDialog(); } catch {} }
+}
+
+function openNodeBackgroundDialogLegacy(node, lane, onSave = null) {
+  const widget = node.widgets?.find(w => w.name === "selection_json"); if (!widget) return;
+  let selected = {}; try { selected = JSON.parse(widget.value || "{}"); } catch {}
+  const item = selected[lane]; if (!item) return;
+  const effects = { removeBackground: { method: "auto", strength: 0.55, neutralGray: false, ...(item.effects?.removeBackground || {}) } };
+  const modal = document.createElement("div"); modal.className = "tc-effect-modal";
+  modal.innerHTML = `<section class="tc-effect-dialog tc-effect-dialog-preview"><header><b>扣除背景</b><button type="button" data-effect-close title="关闭">×</button></header><div class="tc-effect-preview"><img data-effect-preview alt="扣除背景预览"><span data-preview-status>正在生成效果预览…</span></div><button class="tc-effect-compare" type="button" data-preview-compare>查看原图</button><label class="tc-effect-main"><input type="checkbox" data-effect-enabled ${effects.removeBackground.enabled ? "checked" : ""}><span>启用扣除背景效果</span></label><label>扣除方式<select data-effect-method><option value="auto" ${effects.removeBackground.method === "auto" ? "selected" : ""}>一键智能扣除</option><option value="edge" ${effects.removeBackground.method === "edge" ? "selected" : ""}>边缘颜色扣除（纯色背景）</option></select></label><label>扣除强度 <output data-strength-value>${Math.round(effects.removeBackground.strength * 100)}%</output><input type="range" min="0" max="100" value="${Math.round(effects.removeBackground.strength * 100)}" data-effect-strength></label><label class="tc-effect-main"><input type="checkbox" data-effect-gray ${effects.removeBackground.neutralGray ? "checked" : ""}><span>移除后铺浅中性灰背景</span></label><p>预览与节点输出使用相同的裁剪、扣背景算法和强度。点击“查看原图”可在当前预览中切换对比。</p><footer><button type="button" data-effect-oneclick>一键扣除背景</button><button type="button" data-effect-save>保存设置</button></footer></section>`;
+  document.body.append(modal);
+  const strength = modal.querySelector("[data-effect-strength]"), output = modal.querySelector("[data-strength-value]");
+  strength.addEventListener("input", () => { output.value = `${strength.value}%`; output.textContent = output.value; });
+  const close = () => { clearTimeout(previewTimer); previewRequest++; if (previewUrl) URL.revokeObjectURL(previewUrl); modal.remove(); };
+  modal.querySelector("[data-effect-close]").onclick = close;
+  modal.addEventListener("click", event => { if (event.target === modal) close(); });
+  let compareOriginal = false;
+  const preview = modal.querySelector("[data-effect-preview]"), status = modal.querySelector("[data-preview-status]"), compare = modal.querySelector("[data-preview-compare]");
+  let previewTimer = 0, previewRequest = 0, previewUrl = "";
+  const renderPreview = () => {
+    clearTimeout(previewTimer);
+    previewTimer = setTimeout(async () => {
+      const requestId = ++previewRequest; status.hidden = false; status.textContent = "正在生成效果预览…";
+      const previewItem = { ...item, effects: { ...(item.effects || {}), removeBackground: {
+        enabled: modal.querySelector("[data-effect-enabled]").checked,
+        method: modal.querySelector("[data-effect-method]").value,
+        strength: Number(strength.value) / 100,
+        neutralGray: modal.querySelector("[data-effect-gray]").checked,
+      } } };
+      try {
+        const response = await fetch("/posewear/effect-preview", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ lane, item: previewItem, original: compareOriginal }) });
+        if (!response.ok) throw new Error(await response.text() || `HTTP ${response.status}`);
+        const url = URL.createObjectURL(await response.blob());
+        if (requestId !== previewRequest || !modal.isConnected) { URL.revokeObjectURL(url); return; }
+        const oldUrl = previewUrl; previewUrl = url; preview.onload = () => { status.hidden = true; if (oldUrl) URL.revokeObjectURL(oldUrl); }; preview.onerror = () => { status.hidden = false; status.textContent = "预览加载失败"; URL.revokeObjectURL(url); };
+        preview.src = url;
+      } catch (error) { if (requestId === previewRequest) status.textContent = formatPreviewError(error.message); }
+    }, 180);
+  };
+  compare.onclick = () => { compareOriginal = !compareOriginal; compare.textContent = compareOriginal ? "查看效果" : "查看原图"; renderPreview(); };
+  ["[data-effect-enabled]", "[data-effect-method]", "[data-effect-gray]"].forEach(selector => modal.querySelector(selector).addEventListener("change", renderPreview));
+  strength.addEventListener("input", renderPreview);
+  modal.querySelector("[data-effect-oneclick]").onclick = () => { modal.querySelector("[data-effect-enabled]").checked = true; modal.querySelector("[data-effect-method]").value = "auto"; strength.value = "55"; output.textContent = "55%"; renderPreview(); };
+  renderPreview();
+  modal.querySelector("[data-effect-save]").onclick = () => {
+    item.effects ||= {};
+    item.effects.removeBackground = {
+      enabled: modal.querySelector("[data-effect-enabled]").checked,
+      method: modal.querySelector("[data-effect-method]").value,
+      strength: Number(strength.value) / 100,
+      neutralGray: modal.querySelector("[data-effect-gray]").checked,
+    };
+    if (onSave) onSave(selected); else persistNodeSelection(node, selected); close();
+  };
+}
+
+function openNodeBackgroundDialog(node, lane, onSave = null) {
+  const widget = node.widgets?.find(w => w.name === "selection_json"); if (!widget) return;
+  let selected = {}; try { selected = JSON.parse(widget.value || "{}"); } catch {}
+  const item = selected[lane]; if (!item) return;
+  const old = item.effects?.removeBackground || {};
+  const settings = {
+    enabled: old.enabled !== false,
+    mode: old.mode || (old.method === "auto" || old.method === "edge" ? "smart" : "portrait"),
+    strength: Number(old.strength ?? 0.55),
+    subjectProtection: Number(old.subjectProtection ?? 0.85),
+    neutralGray: !!old.neutralGray,
+    strokes: Array.isArray(old.strokes) ? old.strokes.map(stroke => ({ ...stroke, points: (stroke.points || []).map(point => [...point]) })) : [],
+  };
+  const modal = document.createElement("div"); modal.className = "tc-effect-modal";
+  modal.innerHTML = `<section class="tc-effect-dialog tc-effect-dialog-preview tc-background-dialog"><header><b>扣除背景</b><button type="button" data-effect-close title="关闭">×</button></header><div class="tc-effect-preview"><div class="tc-effect-canvas-wrap"><img data-effect-preview alt="扣除背景预览"><canvas data-effect-brush hidden></canvas></div><span data-preview-status>正在生成效果预览…</span></div><button class="tc-effect-compare" type="button" data-preview-compare>查看原图</button><label class="tc-effect-main tc-background-enable"><input type="checkbox" data-effect-enabled ${settings.enabled ? "checked" : ""}><span>启用抠像效果</span></label><div class="tc-background-modes"><button type="button" data-mode="portrait">一键人像抠像</button><button type="button" data-mode="smart">智能抠像</button></div><p data-portrait-note>快速识别人像并去除周围背景，无需调节参数。</p><div data-smart-panel hidden><label>抠像强度 <output data-strength-value>${Math.round(settings.strength * 100)}%</output><input type="range" min="0" max="100" value="${Math.round(settings.strength * 100)}" data-effect-strength></label><label>主体保护 <output data-protect-value>${Math.round(settings.subjectProtection * 100)}%</output><input type="range" min="0" max="100" value="${Math.round(settings.subjectProtection * 100)}" data-subject-protection></label><div class="tc-brush-tools"><button type="button" data-brush="protect" class="active">主体画笔</button><button type="button" data-brush="remove">删除画笔</button><label>笔刷 <output data-brush-value>3%</output><input type="range" min="0.5" max="10" step="0.5" value="3" data-brush-size></label><button type="button" data-brush-undo>撤销笔画</button><button type="button" data-brush-clear>清除笔画</button></div><p>主体画笔标记的区域会保留，删除画笔标记的区域会移除。只需在目标上轻涂一笔，算法会按颜色相似度扩展到整片相连区域（例如涂一下大腿，整条大腿都会起效），半透明笔画即显示涂抹范围；如范围不准，可继续补涂。</p></div><label class="tc-effect-main tc-neutral-gray"><input type="checkbox" data-effect-gray ${settings.neutralGray ? "checked" : ""}><span>移除后铺浅中性灰背景</span></label><footer><button type="button" data-effect-save>保存设置</button></footer></section>`;
+  document.body.append(modal);
+  const strength = modal.querySelector("[data-effect-strength]"), strengthOutput = modal.querySelector("[data-strength-value]"), protection = modal.querySelector("[data-subject-protection]"), protectionOutput = modal.querySelector("[data-protect-value]");
+  const canvas = modal.querySelector("[data-effect-brush]"), wrap = modal.querySelector(".tc-effect-canvas-wrap"), preview = modal.querySelector("[data-effect-preview]"), status = modal.querySelector("[data-preview-status]"), compare = modal.querySelector("[data-preview-compare]");
+  let activeMode = settings.mode === "portrait" ? "portrait" : "smart", activeBrush = "protect", currentStroke = null, compareOriginal = false, previewTimer = 0, previewRequest = 0, previewUrl = "", observer = null;
+  const close = () => { clearTimeout(previewTimer); previewRequest++; observer?.disconnect(); if (previewUrl) URL.revokeObjectURL(previewUrl); modal.remove(); };
+  modal.querySelector("[data-effect-close]").onclick = close;
+  modal.addEventListener("click", event => { if (event.target === modal) close(); });
+  const syncMode = () => {
+    modal.querySelectorAll("[data-mode]").forEach(button => button.classList.toggle("active", button.dataset.mode === activeMode));
+    modal.querySelector("[data-smart-panel]").hidden = activeMode !== "smart";
+    modal.querySelector("[data-portrait-note]").hidden = activeMode !== "portrait";
+    canvas.hidden = activeMode !== "smart" || compareOriginal;
+  };
+  const paintCanvas = () => {
+    const bounds = wrap.getBoundingClientRect(); if (!bounds.width || !bounds.height) return;
+    const scale = Math.min(2, window.devicePixelRatio || 1), width = Math.round(bounds.width * scale), height = Math.round(bounds.height * scale);
+    if (canvas.width !== width || canvas.height !== height) { canvas.width = width; canvas.height = height; }
+    const context = canvas.getContext("2d"); context.setTransform(scale, 0, 0, scale, 0, 0); context.clearRect(0, 0, bounds.width, bounds.height);
+    for (const stroke of settings.strokes) {
+      if (!stroke.points?.length) continue;
+      context.strokeStyle = context.fillStyle = stroke.type === "protect" ? "rgba(39,212,134,0.32)" : "rgba(255,66,94,0.32)";
+      context.lineWidth = Math.max(2, Number(stroke.size || 0.03) * bounds.width); context.lineCap = "round"; context.lineJoin = "round";
+      const points = stroke.points.map(([x, y]) => [x * bounds.width, y * bounds.height]);
+      if (points.length === 1) { context.beginPath(); context.arc(points[0][0], points[0][1], context.lineWidth / 2, 0, Math.PI * 2); context.fill(); }
+      else { context.beginPath(); context.moveTo(...points[0]); for (const point of points.slice(1)) context.lineTo(...point); context.stroke(); }
+    }
+  };
+  observer = new ResizeObserver(paintCanvas); observer.observe(wrap);
+  const canvasPoint = event => { const rect = canvas.getBoundingClientRect(); return [Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width)), Math.max(0, Math.min(1, (event.clientY - rect.top) / rect.height))]; };
+  const drawSegment = (from, to, stroke) => {
+    const rect = canvas.getBoundingClientRect(), context = canvas.getContext("2d");
+    context.strokeStyle = context.fillStyle = stroke.type === "protect" ? "rgba(39,212,134,0.32)" : "rgba(255,66,94,0.32)";
+    context.lineWidth = Math.max(2, stroke.size * rect.width); context.lineCap = "round"; context.lineJoin = "round";
+    context.beginPath(); context.moveTo(from[0] * rect.width, from[1] * rect.height); context.lineTo(to[0] * rect.width, to[1] * rect.height); context.stroke();
+  };
+  canvas.addEventListener("pointerdown", event => { if (activeMode !== "smart" || compareOriginal) return; event.preventDefault(); canvas.setPointerCapture(event.pointerId); const point = canvasPoint(event); currentStroke = { type: activeBrush, size: Number(modal.querySelector("[data-brush-size]").value) / 100, points: [point] }; settings.strokes.push(currentStroke); drawSegment(point, point, currentStroke); });
+  canvas.addEventListener("pointermove", event => { if (!currentStroke || !canvas.hasPointerCapture(event.pointerId)) return; const point = canvasPoint(event), prior = currentStroke.points[currentStroke.points.length - 1]; if (Math.hypot((point[0] - prior[0]) * canvas.clientWidth, (point[1] - prior[1]) * canvas.clientHeight) < 2) return; currentStroke.points.push(point); drawSegment(prior, point, currentStroke); });
+  const finishStroke = () => { if (!currentStroke) return; currentStroke = null; renderPreview(); };
+  canvas.addEventListener("pointerup", finishStroke); canvas.addEventListener("pointercancel", finishStroke);
+  const renderPreview = () => {
+    clearTimeout(previewTimer);
+    previewTimer = setTimeout(async () => {
+      const requestId = ++previewRequest; status.hidden = false; status.textContent = "正在生成效果预览…";
+      const previewItem = { ...item, effects: { ...(item.effects || {}), removeBackground: {
+        enabled: modal.querySelector("[data-effect-enabled]").checked, mode: activeMode, strength: Number(strength.value) / 100,
+        subjectProtection: Number(protection.value) / 100,
+        neutralGray: modal.querySelector("[data-effect-gray]").checked, strokes: settings.strokes,
+      } } };
+      try {
+        const response = await fetch("/posewear/effect-preview", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ lane, item: previewItem, original: compareOriginal }) });
+        if (!response.ok) throw new Error(await response.text() || `HTTP ${response.status}`);
+        const url = URL.createObjectURL(await response.blob());
+        if (requestId !== previewRequest || !modal.isConnected) { URL.revokeObjectURL(url); return; }
+        const oldUrl = previewUrl; previewUrl = url;
+        preview.onload = () => { status.hidden = true; paintCanvas(); if (oldUrl) URL.revokeObjectURL(oldUrl); };
+        preview.onerror = () => { status.hidden = false; status.textContent = "预览加载失败"; URL.revokeObjectURL(url); };
+        preview.src = url;
+      } catch (error) { if (requestId === previewRequest) status.textContent = formatPreviewError(error.message); }
+    }, 160);
+  };
+  compare.onclick = () => { compareOriginal = !compareOriginal; compare.textContent = compareOriginal ? "查看效果" : "查看原图"; syncMode(); renderPreview(); };
+  modal.querySelectorAll("[data-mode]").forEach(button => button.onclick = () => { activeMode = button.dataset.mode; syncMode(); renderPreview(); });
+  modal.querySelectorAll("[data-brush]").forEach(button => button.onclick = () => { activeBrush = button.dataset.brush; modal.querySelectorAll("[data-brush]").forEach(other => other.classList.toggle("active", other === button)); });
+  modal.querySelector("[data-brush-size]").addEventListener("input", event => { modal.querySelector("[data-brush-value]").textContent = `${event.target.value}%`; });
+  modal.querySelector("[data-brush-undo]").onclick = () => { settings.strokes.pop(); paintCanvas(); renderPreview(); };
+  modal.querySelector("[data-brush-clear]").onclick = () => { settings.strokes = []; paintCanvas(); renderPreview(); };
+  strength.addEventListener("input", () => { strengthOutput.textContent = `${strength.value}%`; renderPreview(); });
+  protection.addEventListener("input", () => { protectionOutput.textContent = `${protection.value}%`; renderPreview(); });
+  modal.querySelector("[data-effect-enabled]").addEventListener("change", renderPreview);
+  modal.querySelector("[data-effect-gray]").addEventListener("change", renderPreview);
+  syncMode(); renderPreview();
+  modal.querySelector("[data-effect-save]").onclick = () => {
+    item.effects ||= {};
+    item.effects.removeBackground = { enabled: modal.querySelector("[data-effect-enabled]").checked, mode: activeMode, strength: Number(strength.value) / 100, subjectProtection: Number(protection.value) / 100, neutralGray: modal.querySelector("[data-effect-gray]").checked, strokes: settings.strokes };
+    if (onSave) onSave(selected); else persistNodeSelection(node, selected); close();
+  };
 }
 
 function openNodeColorDialog(node, lane, onSave = null) {
