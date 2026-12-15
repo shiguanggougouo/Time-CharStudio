@@ -8,7 +8,7 @@
 显示名称：`Time・角色工坊`（英文界面 `Time CharStudio`）  
 分类：`Time CharStudio`
 
-本节点的 GitHub 仓库为轻量源码（不含大体积模型和依赖库）。**想开箱即用、不用敲命令，请直接下载下方的「完整节点包」**；从 Manager / Git 安装的是轻量包，抠图功能需按「安装」一节末尾的说明补齐依赖。
+本节点为轻量源码包，不含大体积模型和依赖库，从 Manager / Git / 完整包安装后即可直接使用全部功能（素材搭配、裁剪、调色、随机、预设），无需额外安装任何依赖。
 
 ## 预览
 
@@ -24,37 +24,29 @@ B 站保姆级视频教程（UP 主：Time-AI），涵盖角色工坊的安装�
 
 ## 安装
 
-提供三种安装方式，任选其一即可。**想开箱即用、零命令，选方式一。**
+提供三种安装方式，任选其一即可。**节点是轻量包，安装后无需再装任何依赖或模型。**
 
-> **重要提示（2026-12 起）**：Comfy Registry 目前将 `1.2.2` 标记为 `Flagged`（安全扫描误报，已提交人工复核）。这会导致 **ComfyUI Manager 的版本下拉框里暂时看不到 1.2.2**，只能看到 `1.1.0` / `1.0.0` / `nightly`。此时**不要用 Manager 装**（选 nightly 会在常见安全等级下被拦，选旧版则拿不到最新修复）——请改用**方式一（完整包）**或**方式三（手动 Git 安装）**，两者都能拿到 1.2.2 的全部功能。待复核通过、1.2.2 恢复为 Active 后，Manager 方式即可正常使用。
+> **v1.2.3 起已移除抠像功能**，节点体积大幅减小，也不再需要自动安装依赖 / 下载模型。因此 ComfyUI Manager 可正常搜索并安装到最新版，不会再出现安全扫描标记或版本框看不到新版的问题。
 
-### 方式一：完整节点包（推荐，开箱即用）
+### 方式一：ComfyUI Manager 安装（推荐）
 
-下载完整节点包（已内置抠图所需的依赖库和全部模型）：
+打开 ComfyUI Manager → **Custom Nodes Manager**，搜索 **Time CharStudio**，点击安装并选择最新版本（`1.2.3`）。
 
-**下载：** https://pan.quark.cn/s/ff06a5dc10b0
-
-下载后解压，把整个 `Time-CharStudio` 文件夹放进 `ComfyUI/custom_nodes/`，重启 ComfyUI 即可。**不用敲任何命令、不用手动下载模型**——依赖库放在节点内的 `_vendor/`，两个抠图模型放在节点内的 `models/background_removal/`，节点启动时自动使用。
-
-> **关于系统与 Python 版本**：完整节点包适用于 **Windows + Python 3.10–3.13**（随包库为纯 Python 代码 + ctypes DLL，不绑定具体 Python 版本），并带自动回退：万一随包库在你的环境加载失败，会自动改用你自己装过的同名库。Linux / macOS 请用下面的轻量包方式安装。
-
-### 方式二：ComfyUI Manager 安装（轻量包）
-
-> ⚠️ **当前受限**：由于 `1.2.2` 被 Registry 标记为 `Flagged`（安全扫描误报，复核中），Manager 的版本下拉框**暂时看不到 1.2.2**。若你打开后下拉框里只有 `1.1.0` / `1.0.0` / `nightly`，请**跳过此方式**，改用方式一或方式三，以免装到旧版或被安全提示拦截。待 1.2.2 恢复 Active 后本方式自动恢复。
-
-在版本框里能看到 `1.2.2` 时：打开 ComfyUI Manager → **Custom Nodes Manager**，搜索 **Time CharStudio**，点击安装并选择 **`1.2.2`**，**不要选 `nightly`**（nightly 走 GitHub 安装，会在常见安全等级下被拦）。
-
-该方式走 Comfy Registry 官方渠道，属于低风险节点。等效的命令行方式（直接取最新正式版，**不受版本框过滤影响**）：
+该方式走 Comfy Registry 官方渠道，属于低风险节点，任何安全等级下都能直接安装，不会弹出安全提示。等效的命令行方式：
 
 ```bash
 comfy node install time-charstudio
 ```
 
-> 此方式装到的是**轻量包**（仓库不含大体积文件），抠图功能需按下方「抠图依赖（仅轻量包需要）」补齐。不使用抠图则无需补齐，其余功能正常。
+### 方式二：完整节点包（开箱即用）
 
-### 方式三：Git 安装 / 手动安装（轻量包，推荐用于当前 Manager 受限期）
+下载完整节点包：
 
-**这是管理器装不到最新版时的可靠替代**：直接从 GitHub 取 `main` 分支（当前即 1.2.2 全部修复），完全绕过 Manager 的版本框和安全等级限制。
+**下载：** https://pan.quark.cn/s/ff06a5dc10b0
+
+下载后解压，把整个 `Time-CharStudio` 文件夹放进 `ComfyUI/custom_nodes/`，重启 ComfyUI 即可。完整包与 Manager / Git 安装的源码功能一致，只是打包形式不同，按需选择。
+
+### 方式三：Git / 手动安装
 
 **方法 A：手动克隆**（需本机装了 git）
 
@@ -63,53 +55,15 @@ cd ComfyUI/custom_nodes
 git clone https://github.com/shiguanggougouo/Time-CharStudio.git
 ```
 
-**方法 B：下载仓库压缩包**（无需 git，最省事）
+**方法 B：下载仓库压缩包**（无需 git）
 
 打开 `https://github.com/shiguanggougouo/Time-CharStudio`，点绿色 **Code** 按钮 → **Download ZIP**；解压后把文件夹重命名为 `Time-CharStudio`，放进 `ComfyUI/custom_nodes/`。
 
-也可直接下载固定版本（v1.2.2）：
-`https://github.com/shiguanggougouo/Time-CharStudio/archive/refs/tags/v1.2.2.zip`
+也可直接下载固定版本：`https://github.com/shiguanggougouo/Time-CharStudio/archive/refs/tags/v1.2.3.zip`
 
-> **关于 Manager 的 "Install via Git URL" 按钮**：该功能属于高安全等级操作，在默认的 `normal` 安全等级下会被拦（弹出 "only custom nodes from the default channel can be installed" 之类的提示）。若要通过 Manager 的该按钮安装，需要把 comfyui 目录 `user/__manager/config.ini` 里的 `security_level` 改为 `weak` 并重启——**一般用户不建议这么做，用上面的手动克隆 / 下载 ZIP 即可**。
-
-Git 方式为轻量包，抠图依赖见下方；拉取的是 `main` 分支最新代码。
+> **关于 Manager 的 "Install via Git URL" 按钮**：该功能属于高安全等级操作，在默认的 `normal` 安全等级下会被拦。一般用户用上面的方式一 / 手动克隆 / 下载 ZIP 即可，无需改安全等级。
 
 **无论哪种方式，安装后都要重启 ComfyUI**，前端扩展与素材库接口才会加载。
-
-### 抠图依赖（轻量包会自动处理）
-
-> 方式一的完整节点包已内置全部依赖与模型，**开箱即用**。方式二 / 三（Manager / Git 轻量包）使用「扣除背景」时，节点会**自动安装依赖、自动下载模型**，一般无需手动操作。
-
-工作台的「扣除背景」提供两种抠像方式：
-
-| 抠像方式 | 依赖库 | 模型文件 | 大小 | 放置位置 |
-|---|---|---|---|---|
-| 一键人像抠像（portrait） | `mediapipe` | `selfie_segmenter.tflite` | 约 244 KB | 节点内 `Time-CharStudio/models/background_removal/` |
-| 智能抠像（smart） | `transparent-background` | `ckpt_base.pth` | 约 351 MB | 节点内 `Time-CharStudio/models/background_removal/` |
-
-**自动处理怎么工作**（轻量包）：
-
-- **依赖库**：ComfyUI 启动时会在后台检查；第一次用到抠图时，若缺库会用 **ComfyUI 自己的 Python 解释器**自动安装。安装时锁定 torch / torchvision / numpy 的版本，**不会更换你的 CUDA 环境，也不影响其它节点**。
-- **模型**：缺模型时会自动从官方源后台下载到节点内 `models/background_removal/`，下载进度会显示在预览提示里。下载完成后再点一次预览即可。
-- 自动下载/安装失败（例如网络不通）时，预览会给出下面的手动兜底说明，不会不明原因地失败。
-
-**手动兜底**（仅当自动处理失败时）：
-
-1. 安装依赖库（用 ComfyUI 的 Python，例如便携版 `python_embeded\python.exe -m pip install mediapipe`）：
-
-```text
-pip install mediapipe
-pip install transparent-background
-```
-
-2. 下载对应模型，**放进节点内的 `models/background_removal/` 目录**：
-
-- 一键人像抠像（244 KB）：`https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/1/selfie_segmenter.tflite`
-- 智能抠像（约 351 MB）：`https://github.com/plemeri/transparent-background/releases`（下载 `ckpt_base.pth`；GitHub 仓库 `https://github.com/shiguanggougouo/Time-CharStudio` 的 `models/background_removal/` 目录也有镜像可直接下载）。国内网络建议使用加速或代理。
-
-3. 重启 ComfyUI 即可。
-
-> 说明：节点优先读取节点内 `models/background_removal/` 的模型；老版本若曾把 `ckpt_base.pth` 放在用户目录（`~/.transparent-background/`）也仍然兼容，不必迁移。一键人像抠像的 244KB 小模型已随轻量包附带，通常无需下载。
 
 ## 素材与工作流目录
 
