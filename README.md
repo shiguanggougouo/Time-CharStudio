@@ -8,7 +8,7 @@
 显示名称：`Time・角色工坊`（英文界面 `Time CharStudio`）  
 分类：`Time CharStudio`
 
-本节点为轻量源码包，不含大体积模型和依赖库，从 Manager / Git / 完整包安装后即可直接使用全部功能（素材搭配、裁剪、调色、随机、预设），无需额外安装任何依赖。
+本节点为轻量源码包，不含大体积模型和依赖库：从 Manager / Git 安装后，素材搭配、裁剪、调色、随机、预设立即可用；抠像功能所需的依赖由 ComfyUI Manager 自动安装，模型在首次使用时后台自动下载（无需手动放置）。完整包已内置依赖与模型，解压即用。
 
 ## 预览
 
@@ -22,48 +22,73 @@ B 站保姆级视频教程（UP 主：Time-AI），涵盖角色工坊的安装�
 
 **观看：** https://www.bilibili.com/video/BV1UYkpzTE1Z/
 
-## 安装
+## 安装（新手也能照着做）
 
-提供三种安装方式，任选其一即可。**节点是轻量包，安装后无需再装任何依赖或模型。**
+**开始前请确认**：你已经装好了 ComfyUI，并且装了 **ComfyUI-Manager** 插件（绝大多数整合包都自带）。节点本身很小，约 0.8 MB，不含任何大文件。
 
-> **v1.2.3 起已移除抠像功能**，节点体积大幅减小，也不再需要自动安装依赖 / 下载模型。因此 ComfyUI Manager 可正常搜索并安装到最新版，不会再出现安全扫描标记或版本框看不到新版的问题。
+**不知道选哪种？** 直接用「方式一」——最省事，依赖和模型都会自动处理好。
 
-### 方式一：ComfyUI Manager 安装（推荐）
+### 方式一：ComfyUI Manager 一键安装（推荐 · 最适合新手）
 
-打开 ComfyUI Manager → **Custom Nodes Manager**，搜索 **Time CharStudio**，点击安装并选择最新版本（`1.2.3`）。
+1. 启动 ComfyUI，打开网页界面。
+2. 在右侧（或左侧）工具栏找到 **ComfyUI Manager**，点开。
+3. 进入 **Custom Nodes Manager**（自定义节点管理）→ 点 **Install**（安装）。
+4. 在搜索框输入 `Time CharStudio`，找到后点 **Install**。
+5. 安装完成后**重启 ComfyUI**。
 
-该方式走 Comfy Registry 官方渠道，属于低风险节点，任何安全等级下都能直接安装，不会弹出安全提示。等效的命令行方式：
+就是这样。管理器会自动装好抠像需要的依赖；第一次用到抠像时，模型会在后台自动下载（几秒到几分钟，看网速），下载完再点一次预览即可。
 
-```bash
-comfy node install time-charstudio
-```
+> 该节点走 Comfy Registry 官方渠道，属于低风险节点，任何安全等级下都能直接安装，不会弹安全警告。
+> 如果你更喜欢命令行，等效命令是：`comfy node install time-charstudio`
 
-### 方式二：完整节点包（开箱即用）
+### 方式二：完整节点包（不想等下载 · 开箱即用）
 
-下载完整节点包：
+适合网络不方便、希望所有依赖和模型都已经打包好的情况。
 
-**下载：** https://pan.quark.cn/s/ff06a5dc10b0
+1. 下载完整节点包：**https://pan.quark.cn/s/ff06a5dc10b0**
+2. 解压，得到 `Time-CharStudio` 文件夹。
+3. 把这个文件夹整个放进 `ComfyUI/custom_nodes/` 目录。
+4. 重启 ComfyUI。
 
-下载后解压，把整个 `Time-CharStudio` 文件夹放进 `ComfyUI/custom_nodes/`，重启 ComfyUI 即可。完整包与 Manager / Git 安装的源码功能一致，只是打包形式不同，按需选择。
+完整包已内置抠像依赖和模型，装上就能用，不用等自动下载。功能与 Manager / Git 安装完全一致，只是打包形式不同。
 
-### 方式三：Git / 手动安装
+### 方式三：手动安装（Git / 下载 ZIP）
 
-**方法 A：手动克隆**（需本机装了 git）
+**方法 A：下载 ZIP（无需 git，最简单）**
+
+1. 打开 `https://github.com/shiguanggougouo/Time-CharStudio`
+2. 点绿色 **Code** 按钮 → **Download ZIP**。
+3. 解压，把文件夹重命名为 `Time-CharStudio`，放进 `ComfyUI/custom_nodes/`。
+
+也可直接下载固定版本：`https://github.com/shiguanggougouo/Time-CharStudio/archive/refs/tags/v1.2.4.zip`
+
+**方法 B：git 克隆**（需本机装了 git）
 
 ```bash
 cd ComfyUI/custom_nodes
 git clone https://github.com/shiguanggougouo/Time-CharStudio.git
 ```
 
-**方法 B：下载仓库压缩包**（无需 git）
+手动安装时，抠像依赖由 ComfyUI Manager 在启动时依据 `pyproject.toml` 自动安装；模型在首次使用时后台自动下载。
 
-打开 `https://github.com/shiguanggougouo/Time-CharStudio`，点绿色 **Code** 按钮 → **Download ZIP**；解压后把文件夹重命名为 `Time-CharStudio`，放进 `ComfyUI/custom_nodes/`。
+> **关于 Manager 里的 "Install via Git URL" 按钮**：这属于高安全等级操作，默认的 `normal` 安全等级会拦。用上面的方式一 / 下载 ZIP / git 克隆即可，不需要改安全等级。
 
-也可直接下载固定版本：`https://github.com/shiguanggougouo/Time-CharStudio/archive/refs/tags/v1.2.3.zip`
+### 安装后必做：下载素材包
 
-> **关于 Manager 的 "Install via Git URL" 按钮**：该功能属于高安全等级操作，在默认的 `normal` 安全等级下会被拦。一般用户用上面的方式一 / 手动克隆 / 下载 ZIP 即可，无需改安全等级。
+节点装好后，工作台还需要素材才能显示内容（这一步所有安装方式都要做）：
 
-**无论哪种方式，安装后都要重启 ComfyUI**，前端扩展与素材库接口才会加载。
+1. 下载素材包：**https://pan.quark.cn/s/13d1f0b3d619**
+2. 解压，把里面的 `Time_models` 文件夹放到 **ComfyUI 的 `models` 目录**下，最终路径是：
+
+```text
+ComfyUI/models/Time_models/CharStudio/
+```
+
+3. 包里还附带了配套工作流（`.json` 文件），把它们放进 `ComfyUI/user/default/workflows/`，刷新页面后就能在工作流列表里打开。
+
+详细的素材目录说明见下方「素材与工作流目录」一节。
+
+> **最后一步：无论用哪种方式，装完都要重启 ComfyUI**，前端扩展和素材库接口才会加载。之后在工作流里添加 `Time・角色工坊` 节点即可使用。
 
 ## 素材与工作流目录
 
