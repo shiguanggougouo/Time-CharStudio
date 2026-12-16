@@ -218,12 +218,12 @@ function makeDialog(node, target = null) {
       const updatesBody = $(".pw-updates-popover .pw-updates-body");
       if (updatesBody) {
         const html = language === "zh"
-          ? `<section class="pw-update-entry"><h4>Time・角色工坊 v1.2.4 更新</h4><p>· 抠像功能回归：人像一键抠图与智能抠像画笔全部恢复，管理器可正常安装\n· 合规改写：依赖交给 ComfyUI Manager 统一安装，不再在运行时偷偷装库，兼容 Registry 审核\n· 模型按需下载：不再随包附带大模型，首次使用时后台自动下载，包体大幅减小\n· 特别感谢「程序媛之友」在本项目开发中给予的大量帮助</p></section>`
+          ? `<section class="pw-update-entry"><h4>Time・角色工坊 v1.3.0 更新</h4><p>· 物料与界面细节优化，管理器可正常安装更新\n· 合规改写：依赖交给 ComfyUI Manager 统一安装，不再在运行时偷偷装库，兼容 Registry 审核\n· 模型按需下载：不再随包附带大模型，首次使用时后台自动下载，包体大幅减小\n· 特别感谢「程序媛之友」在本项目开发中给予的大量帮助</p></section>`
             + `<div class="pw-updates-history-label">历史版本</div>`
             + `<section class="pw-update-entry"><h4>Time・角色工坊 v1.2 更新</h4><p>· 抠图开箱即用：完整包已内置依赖库与全部模型，解压拷进 custom_nodes 就能用，不用敲命令、不用手动下载\n· 一键人像抠像模型随节点附带；智能抠像的库与大模型也在完整包里一次备齐\n· 跨 Python 版本兼容：优先用随包库，加载失败自动回退到你已装的库，Windows 常见 Python 版本都支持\n· 轻量包运行时自动安装依赖、自动下载模型，并锁定核心库版本不伤你的 CUDA 环境\n· 缺依赖时弹出中文分步指引，明确告诉你装什么、放哪、怎么重启，不再甩英文报错</p></section>`
             + `<section class="pw-update-entry"><h4>Time・角色工坊 v1.1 更新</h4><p>· 素材路径支持手动指定：换盘、跨平台、改存放位置，工作台里点一下就能切换，不用改代码\n· 随机逻辑全面修正：分类筛选真正生效，随机搭配、逐条随机、重置筛选都按你选的分类走\n· 白模姿态素材已剔除 NSFW 内容，可放心使用\n· 裁剪体验优化：默认干净打开，裁剪框与启用状态随预设记忆，开关状态一眼可辨</p></section>`
             + `<section class="pw-update-entry"><h4>Time・角色工坊 v1.0 正式发布</h4><p>· 六轨参考一站备齐：人像 / 服装 / 姿势 / 发型 / 场景 / 光线\n· 缩略图本地缓存，素材库秒开；双击裁剪、多视角切换随手就来\n· 随机搭配 + 收藏组合，灵感不等待；六路图像输出直接接入工作流\n· 中英双语、明暗主题、素材来源透明可查，用得顺手也用得放心</p></section>`
-          : `<section class="pw-update-entry"><h4>Time CharStudio v1.2.4 update</h4><p>· Cutout is back: one-click portrait cutout and the smart brush are restored, and Manager can install it normally\n· Registry-compliant rewrite: dependencies are installed centrally by ComfyUI-Manager\n· Models download on demand: no large models ship in the package - they are fetched in the background on first use, keeping the archive small\n· Special thanks to 程序媛之友 for all the generous help throughout this project</p></section>`
+          : `<section class="pw-update-entry"><h4>Time CharStudio v1.3.0 update</h4><p>· Asset and UI refinements, installable and updatable normally via Manager\n· Registry-compliant rewrite: dependencies are installed centrally by ComfyUI-Manager\n· Models download on demand: no large models ship in the package - they are fetched in the background on first use, keeping the archive small\n· Special thanks to 程序媛之友 for all the generous help throughout this project</p></section>`
             + `<div class="pw-updates-history-label">History</div>`
             + `<section class="pw-update-entry"><h4>Time CharStudio v1.2 update</h4><p>· Cutout works out of the box: the full bundle packs all libraries and models - unzip into custom_nodes and go, no commands or manual downloads\n· The portrait model ships with the node; smart-cutout's library and large checkpoint are bundled in the full package too\n· Cross-Python compatibility: bundled libraries load first and fall back to your installed copies if needed - works across common Windows Python versions\n· Lightweight packages auto-install dependencies and auto-download models at runtime, pinning core libs so your CUDA setup stays intact\n· Missing dependencies now show a clear step-by-step guide: what to install, where to put it, and when to restart - no more cryptic errors</p></section>`
             + `<section class="pw-update-entry"><h4>Time CharStudio v1.1 update</h4><p>· Set the asset root by hand: switch drives, platforms or folders right in the studio - no code edits needed\n· Randomizer fixed: category filters now really apply, from random combos to per-lane shuffle and reset\n· NSFW images removed from white-model pose assets, safe to use with confidence\n· Cropping refined: opens clean by default, remembers your crop box and enabled state with each preset</p></section>`
@@ -2026,7 +2026,21 @@ app.registerExtension({
       void moveNodeAsset(node, card.dataset.lane, command[0], command[1]);
     });
     const dom = node.addDOMWidget("timecloth_preview", "div", panel, { serialize: false, hideOnZoom: false, getMinHeight: () => 240 });
-    dom.computeSize = width => [width, Math.max(200, panel.scrollHeight + 8)];
+    // NEVER derive the widget height from a LIVE DOM measurement on every
+    // layout pass. `panel.scrollHeight` changes when the browser tab / workflow
+    // page is hidden and shown again (the grid is container-query based and
+    // images reflow), and LiteGraph grows the node whenever widget
+    // contentHeight > bodyHeight — so the node gained a green strip on every
+    // page switch. Measure ONCE (lazily) and cache it forever; fall back to
+    // the fixed height of the 3-column / 2-row grid in posewear.css.
+    let panelH = 0;
+    dom.computeSize = width => {
+      if (!panelH) {
+        const measured = panel.scrollHeight;
+        panelH = measured > 240 ? Math.round(measured) + 8 : 480;
+      }
+      return [width, panelH];
+    };
     renderNodePreview(node);
     const executed = node.onExecuted;
     node.onExecuted = function (message) {
@@ -2040,13 +2054,21 @@ app.registerExtension({
     const configured = node.onConfigure;
     node.onConfigure = function () {
       configured?.apply(this, arguments);
-    for (const lane of CATS.map(([id]) => id)) {
+      for (const lane of CATS.map(([id]) => id)) {
         const w = node.widgets?.find(x => x.name === `random_${lane}`);
         if (w && typeof w.value !== "boolean") w.value = false;
       }
       renderNodePreview(node);
+      // Restore a sane height only when the saved size is clearly broken
+      // (inflated by the old scrollHeight feedback loop). Never grow it here.
+      if (Array.isArray(this.size) && this.size[1] > 1000) {
+        this.setSize?.([Math.max(720, this.size[0]), 760]);
+      }
     };
-    node.setSize([720, Math.max(390, panel.scrollHeight + 105)]);
+    // Force the single measurement now, then set the initial size from the
+    // cached value so this node and its widget always agree.
+    dom.computeSize(720);
+    node.setSize([720, Math.max(390, panelH + 105)]);
     // Warm the local lane cache in the background so the first random/navigation click is immediate.
     for (const [lane] of CATS) void getNodeAssetPool(node, lane);
   },
