@@ -60,7 +60,7 @@ B 站保姆级视频教程（UP 主：Time-AI），涵盖角色工坊的安装�
 2. 点绿色 **Code** 按钮 → **Download ZIP**。
 3. 解压，把文件夹重命名为 `Time-CharStudio`，放进 `ComfyUI/custom_nodes/`。
 
-也可直接下载固定版本：`https://github.com/shiguanggougouo/Time-CharStudio/archive/refs/tags/v1.2.4.zip`
+也可直接下载固定版本：`https://github.com/shiguanggougouo/Time-CharStudio/archive/refs/tags/v1.3.0.zip`
 
 **方法 B：git 克隆**（需本机装了 git）
 
