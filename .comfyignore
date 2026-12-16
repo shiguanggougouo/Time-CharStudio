@@ -5,6 +5,7 @@
 __pycache__/
 *.pyc
 *.bak
+AGENTS.md
 INSTALL.md
 # Cutout models are downloaded at runtime (see auto_setup.py) and are large.
 # Never ship them in the lightweight Registry archive.
