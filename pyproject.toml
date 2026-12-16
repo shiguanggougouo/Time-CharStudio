@@ -1,6 +1,6 @@
 [project]
 name = "time-charstudio"
-version = "1.2.4"
+version = "1.3.0"
 description = "A local-first ComfyUI reference workbench with six asset lanes (person, costume, pose, hair, scene, other), crop editing, cutout, per-lane random selection, saved presets, multi-view browsing, and six image outputs."
 requires-python = ">=3.10"
 # Cutout dependencies are declared here so ComfyUI-Manager installs them in a
